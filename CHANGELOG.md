@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.1](https://github.com/tmux-revamped/tmux-bluetooth-revamped/compare/v2.2.0...v2.2.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* meet the family's lint and test rules ([12dd615](https://github.com/tmux-revamped/tmux-bluetooth-revamped/commit/12dd615a29832929bc518d4ec113ef7625f83f8e))
+
 # [2.2.0](https://github.com/tmux-revamped/tmux-bluetooth-revamped/compare/v2.1.2...v2.2.0) (2026-11-19)
 
 
