@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
@@ -14,8 +13,9 @@ setup() {
 }
 
 tool() {
-  # shellcheck disable=SC2086
-  run ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/bluetooth-revamped" "$@"
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  run "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/bluetooth-revamped" "$@"
 }
 
 lock_released() {
@@ -26,8 +26,9 @@ lock_released() {
 }
 
 stored_reading() {
-  # shellcheck disable=SC2086
-  ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/bluetooth-revamped" refresh >/dev/null
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/bluetooth-revamped" refresh >/dev/null
 }
 
 one_device() {

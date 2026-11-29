@@ -1,5 +1,10 @@
 # shellcheck shell=bash
-# shellcheck disable=SC2207
+
+_bluetooth_revamped_reply() {
+  local words
+  words=$(compgen "$@") || :
+  IFS=$'\n' read -r -d '' -a COMPREPLY <<<"${words}" || :
+}
 
 _bluetooth_revamped() {
   local cur prev
@@ -8,19 +13,19 @@ _bluetooth_revamped() {
 
   case "${prev}" in
   --theme)
-    COMPREPLY=($(compgen -W "kodougu catppuccin-mocha catppuccin-latte dracula nord gruvbox tokyo-night mono" -- "${cur}"))
+    _bluetooth_revamped_reply -W "kodougu catppuccin-mocha catppuccin-latte dracula nord gruvbox tokyo-night mono" -- "${cur}" || :
     return
     ;;
   status)
-    COMPREPLY=($(compgen -W "device icon count min" -- "${cur}"))
+    _bluetooth_revamped_reply -W "device icon count min" -- "${cur}" || :
     return
     ;;
   power)
-    COMPREPLY=($(compgen -W "on off toggle" -- "${cur}"))
+    _bluetooth_revamped_reply -W "on off toggle" -- "${cur}" || :
     return
     ;;
   --icons | --notify)
-    COMPREPLY=($(compgen -W "0 1" -- "${cur}"))
+    _bluetooth_revamped_reply -W "0 1" -- "${cur}" || :
     return
     ;;
   --interval | --format | --separator | --icon | --low | --popup-key | connect | disconnect)
@@ -30,7 +35,7 @@ _bluetooth_revamped() {
   *) ;;
   esac
 
-  COMPREPLY=($(compgen -W "status list refresh connect disconnect power popup doctor version help --interval --format --separator --icon --icons --notify --low --popup-key --json --theme" -- "${cur}"))
+  _bluetooth_revamped_reply -W "status list refresh connect disconnect power popup doctor version help --interval --format --separator --icon --icons --notify --low --popup-key --json --theme" -- "${cur}" || :
 }
 
 complete -F _bluetooth_revamped bluetooth-revamped

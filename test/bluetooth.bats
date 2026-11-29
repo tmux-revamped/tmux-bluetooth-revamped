@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034
 
 # shellcheck source=test/bluetooth_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/bluetooth_helpers.bash"
@@ -99,11 +98,11 @@ source "${BATS_TEST_DIRNAME:-.}/bluetooth_helpers.bash"
 
 @test "bluetooth - read asks system_profiler on macOS" {
   # Arrange
-  export REVAMPED_TEST_UNAME_S=Darwin
-  dump 'Bluetooth:\n    Connected:\n        MX Master:\n            Battery Level: 50%\n'
+  local uname_s=Darwin
+  REVAMPED_TEST_UNAME_S="${uname_s}" dump 'Bluetooth:\n    Connected:\n        MX Master:\n            Battery Level: 50%\n'
 
   # Act
-  lib_run bluetooth bluetooth_revamped_read
+  REVAMPED_TEST_UNAME_S="${uname_s}" lib_run bluetooth bluetooth_revamped_read
 
   # Assert
   [[ "${output}" == "MX Master 50%" ]]
@@ -112,11 +111,11 @@ source "${BATS_TEST_DIRNAME:-.}/bluetooth_helpers.bash"
 
 @test "bluetooth - read asks upower on Linux" {
   # Arrange
-  export REVAMPED_TEST_UNAME_S=Linux
-  dump 'Device: /org/freedesktop/UPower/devices/mouse_dev_00_22\n  model: MX Master\n  percentage: 40%\n'
+  local uname_s=Linux
+  REVAMPED_TEST_UNAME_S="${uname_s}" dump 'Device: /org/freedesktop/UPower/devices/mouse_dev_00_22\n  model: MX Master\n  percentage: 40%\n'
 
   # Act
-  lib_run bluetooth bluetooth_revamped_read
+  REVAMPED_TEST_UNAME_S="${uname_s}" lib_run bluetooth bluetooth_revamped_read
 
   # Assert
   [[ "${output}" == "MX Master 40%" ]]
@@ -125,11 +124,11 @@ source "${BATS_TEST_DIRNAME:-.}/bluetooth_helpers.bash"
 
 @test "bluetooth - read is empty on Linux without upower" {
   # Arrange
-  export REVAMPED_TEST_UNAME_S=Linux
-  harness_hide upower
+  local uname_s=Linux
+  REVAMPED_TEST_UNAME_S="${uname_s}" harness_hide upower
 
   # Act
-  lib_run bluetooth bluetooth_revamped_read
+  REVAMPED_TEST_UNAME_S="${uname_s}" lib_run bluetooth bluetooth_revamped_read
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -138,10 +137,10 @@ source "${BATS_TEST_DIRNAME:-.}/bluetooth_helpers.bash"
 
 @test "bluetooth - read is empty on a system with no reader" {
   # Arrange
-  export REVAMPED_TEST_UNAME_S=FreeBSD
+  local uname_s=FreeBSD
 
   # Act
-  lib_run bluetooth bluetooth_revamped_read
+  REVAMPED_TEST_UNAME_S="${uname_s}" lib_run bluetooth bluetooth_revamped_read
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -163,10 +162,10 @@ source "${BATS_TEST_DIRNAME:-.}/bluetooth_helpers.bash"
 
 @test "bluetooth - an empty setting from the environment is kept" {
   # Arrange
-  export BLUETOOTH_REVAMPED_SEPARATOR=
+  local bluetooth_revamped_separator=''
 
   # Act
-  lib_run bluetooth 'printf "[%s]" "$(bluetooth_revamped_setting separator ", ")"'
+  BLUETOOTH_REVAMPED_SEPARATOR="${bluetooth_revamped_separator}" lib_run bluetooth "printf \"[%s]\" \"\$(bluetooth_revamped_setting separator \", \")\""
 
   # Assert
   [[ "${output}" == "[]" ]]
@@ -185,10 +184,12 @@ source "${BATS_TEST_DIRNAME:-.}/bluetooth_helpers.bash"
 
 @test "bluetooth - each setting reads its own environment variable" {
   # Arrange
-  export BLUETOOTH_REVAMPED_INTERVAL=7 BLUETOOTH_REVAMPED_FORMAT=f BLUETOOTH_REVAMPED_SEPARATOR=s
+  export BLUETOOTH_REVAMPED_INTERVAL=7
+  export BLUETOOTH_REVAMPED_FORMAT=f
+  local bluetooth_revamped_separator=s
 
   # Act
-  lib_run bluetooth 'bluetooth_revamped_setting interval 30; bluetooth_revamped_setting format x; bluetooth_revamped_setting separator y'
+  BLUETOOTH_REVAMPED_SEPARATOR="${bluetooth_revamped_separator}" lib_run bluetooth 'bluetooth_revamped_setting interval 30; bluetooth_revamped_setting format x; bluetooth_revamped_setting separator y'
 
   # Assert
   [[ "${output}" == $'7\nf\ns' ]]
@@ -320,16 +321,16 @@ source "${BATS_TEST_DIRNAME:-.}/bluetooth_helpers.bash"
 
 @test "bluetooth - refresh stores the reading in a tmux option" {
   # Arrange
-  export REVAMPED_TEST_UNAME_S=Darwin
-  dump 'Bluetooth:\n    Connected:\n        MX Master:\n            Battery Level: 50%\n'
+  local uname_s=Darwin
+  REVAMPED_TEST_UNAME_S="${uname_s}" dump 'Bluetooth:\n    Connected:\n        MX Master:\n            Battery Level: 50%\n'
 
   # Act
-  lib_call bluetooth bluetooth_revamped_refresh
+  REVAMPED_TEST_UNAME_S="${uname_s}" lib_call bluetooth bluetooth_revamped_refresh
 
   # Assert
-  stored @bluetooth_revamped_device
+  REVAMPED_TEST_UNAME_S="${uname_s}" stored @bluetooth_revamped_device
   [[ "${STORED}" == "MX Master 50%" ]]
-  stored @bluetooth_revamped_device_ts
+  REVAMPED_TEST_UNAME_S="${uname_s}" stored @bluetooth_revamped_device_ts
   [[ "${STORED}" == "1000000" ]]
 }
 
@@ -348,17 +349,18 @@ source "${BATS_TEST_DIRNAME:-.}/bluetooth_helpers.bash"
 
 @test "bluetooth - status reads again once the reading is older than the interval" {
   # Arrange
-  export REVAMPED_TEST_UNAME_S=Darwin REVAMPED_CACHE_SYNC=1
-  dump 'Bluetooth:\n    Connected:\n        MX Master:\n            Battery Level: 50%\n'
-  option @bluetooth_revamped_device "Old 10%"
-  option @bluetooth_revamped_device_ts 999000
+  local uname_s=Darwin
+  export REVAMPED_CACHE_SYNC=1
+  REVAMPED_TEST_UNAME_S="${uname_s}" dump 'Bluetooth:\n    Connected:\n        MX Master:\n            Battery Level: 50%\n'
+  REVAMPED_TEST_UNAME_S="${uname_s}" option @bluetooth_revamped_device "Old 10%"
+  REVAMPED_TEST_UNAME_S="${uname_s}" option @bluetooth_revamped_device_ts 999000
 
   # Act
-  lib_call bluetooth bluetooth_revamped_status min
+  REVAMPED_TEST_UNAME_S="${uname_s}" lib_call bluetooth bluetooth_revamped_status min
 
   # Assert
   [[ "${output}" == "MX Master 50%" ]]
-  stored @bluetooth_revamped_device_lock
+  REVAMPED_TEST_UNAME_S="${uname_s}" stored @bluetooth_revamped_device_lock
   [[ "${STORED}" == "0" ]]
 }
 

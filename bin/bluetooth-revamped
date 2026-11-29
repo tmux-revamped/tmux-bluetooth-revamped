@@ -1,11 +1,11 @@
 #!/bin/sh
 [ -n "${ZSH_VERSION:-}" ] && emulate sh
-set -eu
+set -u
 
 bluetooth_revamped_self="$0"
 case "${bluetooth_revamped_self}" in
 */*) ;;
-*) bluetooth_revamped_self="$(command -v -- "${bluetooth_revamped_self}")" ;;
+*) bluetooth_revamped_self="$(command -v -- "${bluetooth_revamped_self}")" || exit ;;
 esac
 bluetooth_revamped_lib="$(cd "${bluetooth_revamped_self%/*}/../lib" && pwd)" || exit 1
 for bluetooth_revamped_inherited in $(env | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(BLUETOOTH_REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p'); do
@@ -17,33 +17,35 @@ done
 REVAMPED_LIB="${bluetooth_revamped_lib}"
 
 # shellcheck source=SCRIPTDIR/../lib/core.sh
-. "${REVAMPED_LIB}/core.sh"
+. "${REVAMPED_LIB}/core.sh" || exit
+# shellcheck source=SCRIPTDIR/../lib/state.sh
+. "${REVAMPED_LIB}/state.sh" || exit
 # shellcheck source=SCRIPTDIR/../lib/bluetooth.sh
-. "${REVAMPED_LIB}/bluetooth.sh"
+. "${REVAMPED_LIB}/bluetooth.sh" || exit
 
 bluetooth_revamped_act() {
-  [ -n "${2:-}" ] || bluetooth_revamped_usage "no device given"
+  [ -n "${2:-}" ] || bluetooth_revamped_usage "no device given" || return
   bluetooth_revamped_act_verb="$1"
   shift
   bluetooth_revamped_act_device="$*"
-  bluetooth_revamped_action "${bluetooth_revamped_act_verb}" "${bluetooth_revamped_act_device}"
-  [ -z "${BLUETOOTH_REVAMPED_PROBLEM}" ] || bluetooth_revamped_bad "${BLUETOOTH_REVAMPED_PROBLEM}"
+  bluetooth_revamped_action "${bluetooth_revamped_act_verb}" "${bluetooth_revamped_act_device}" || return
+  [ -z "${BLUETOOTH_REVAMPED_PROBLEM}" ] || bluetooth_revamped_bad "${BLUETOOTH_REVAMPED_PROBLEM}" || return
   bluetooth_revamped_done
 }
 
 bluetooth_revamped_power_command() {
   case "$1" in
-  on | off | toggle) bluetooth_revamped_power "$1" ;;
-  '') bluetooth_revamped_usage "no power state given" ;;
-  *) bluetooth_revamped_bad "power must be on, off or toggle, got: $1" ;;
+  on | off | toggle) bluetooth_revamped_power "$1" || return ;;
+  '') bluetooth_revamped_usage "no power state given" || return ;;
+  *) bluetooth_revamped_bad "power must be on, off or toggle, got: $1" || return ;;
   esac
-  [ -z "${BLUETOOTH_REVAMPED_PROBLEM}" ] || bluetooth_revamped_bad "${BLUETOOTH_REVAMPED_PROBLEM}"
+  [ -z "${BLUETOOTH_REVAMPED_PROBLEM}" ] || bluetooth_revamped_bad "${BLUETOOTH_REVAMPED_PROBLEM}" || return
   bluetooth_revamped_done
 }
 
 bluetooth_revamped_done() {
   if revamped_ui_out; then
-    revamped_ui_done "${BLUETOOTH_REVAMPED_DONE}"
+    revamped_ui_done "${BLUETOOTH_REVAMPED_DONE}" || return
     return 0
   fi
   printf '%s\n' "${BLUETOOTH_REVAMPED_DONE}"
@@ -52,7 +54,7 @@ bluetooth_revamped_done() {
 bluetooth_revamped_pick() {
   bluetooth_revamped_pick_header="$1"
   shift
-  [ "$#" -gt 0 ] || bluetooth_revamped_bad "no device to choose from"
+  [ "$#" -gt 0 ] || bluetooth_revamped_bad "no device to choose from" || return
   if revamped_ui_prompts; then
     revamped_ui_choose "${bluetooth_revamped_pick_header}" "$@" || exit 1
     return 0
@@ -70,14 +72,14 @@ bluetooth_revamped_pick() {
 
 bluetooth_revamped_table() {
   if revamped_ui_out; then
-    printf 'Device\tState\tBattery\tType\n%s\n' "${BLUETOOTH_REVAMPED_RECORDS}" | awk -F '\t' 'NR == 1 { print; next } NF >= 5 { state = ($1 == "connected") ? "@ok:connected" : "paired"; print $5 "\t" state "\t" ($4 == "" ? "-" : $4 "%") "\t" $3 }' | revamped_ui_table
+    printf 'Device\tState\tBattery\tType\n%s\n' "${BLUETOOTH_REVAMPED_RECORDS}" | awk -F '\t' 'NR == 1 { print; next } NF >= 5 { state = ($1 == "connected") ? "@ok:connected" : "paired"; print $5 "\t" state "\t" ($4 == "" ? "-" : $4 "%") "\t" $3 }' | revamped_ui_table || return
     return 0
   fi
   printf '%s\n' "${BLUETOOTH_REVAMPED_RECORDS}" | awk -F '\t' 'NF >= 5 { printf "%-24s %-10s %-8s %s\n", $5, $1, ($4 == "" ? "-" : $4 "%"), $3 }'
 }
 
 bluetooth_revamped_choose_device() {
-  bluetooth_revamped_choose_names=$(bluetooth_revamped_names "$1")
+  bluetooth_revamped_choose_names=$(bluetooth_revamped_names "$1") || return
   set --
   while IFS= read -r bluetooth_revamped_choose_name; do
     [ -z "${bluetooth_revamped_choose_name}" ] || set -- "$@" "${bluetooth_revamped_choose_name}"
@@ -88,18 +90,18 @@ EOF
 }
 
 bluetooth_revamped_popup_act() {
-  bluetooth_revamped_popup_device=$(bluetooth_revamped_choose_device "$2")
+  bluetooth_revamped_popup_device=$(bluetooth_revamped_choose_device "$2") || return
   bluetooth_revamped_act "$1" "${bluetooth_revamped_popup_device}"
 }
 
 bluetooth_revamped_popup() {
-  revamped_cli_require_terminal
-  bluetooth_revamped_collect
-  bluetooth_revamped_table
+  revamped_cli_require_terminal || return
+  bluetooth_revamped_collect || return
+  bluetooth_revamped_table || return
   bluetooth_revamped_popup_state=$(bluetooth_revamped_power_state)
   bluetooth_revamped_popup_power="Turn Bluetooth off"
   [ "${bluetooth_revamped_popup_state}" = on ] || bluetooth_revamped_popup_power="Turn Bluetooth on"
-  bluetooth_revamped_popup_choice=$(revamped_cli_menu "Connect a device" "Disconnect a device" "${bluetooth_revamped_popup_power}" "Close")
+  bluetooth_revamped_popup_choice=$(revamped_cli_menu "Connect a device" "Disconnect a device" "${bluetooth_revamped_popup_power}" "Close") || exit
   case "${bluetooth_revamped_popup_choice}" in
   "Connect a device") bluetooth_revamped_popup_act connect paired ;;
   "Disconnect a device") bluetooth_revamped_popup_act disconnect connected ;;
@@ -110,22 +112,20 @@ bluetooth_revamped_popup() {
 }
 
 bluetooth_revamped_interface() {
-  # shellcheck disable=SC2034
   REVAMPED_UI_NAME=bluetooth-revamped REVAMPED_UI_VERSION="${BLUETOOTH_REVAMPED_VERSION}" REVAMPED_UI_TAGLINE="connected Bluetooth devices and their battery in tmux"
   if [ -n "${BLUETOOTH_REVAMPED_ACCENT:-}" ]; then
-    # shellcheck disable=SC2034
     REVAMPED_UI_ACCENT_CHOICE="${BLUETOOTH_REVAMPED_ACCENT}" REVAMPED_UI_ACCENT_NAME=BLUETOOTH_REVAMPED_ACCENT
   fi
   # shellcheck source=SCRIPTDIR/../lib/cli.sh
-  . "${REVAMPED_LIB}/cli.sh"
+  . "${REVAMPED_LIB}/cli.sh" || return
   # shellcheck source=SCRIPTDIR/../lib/doctor.sh
-  . "${REVAMPED_LIB}/doctor.sh"
+  . "${REVAMPED_LIB}/doctor.sh" || return
   # shellcheck source=SCRIPTDIR/../lib/actions.sh
   . "${REVAMPED_LIB}/actions.sh"
 }
 
 bluetooth_revamped_usage() {
-  bluetooth_revamped_interface
+  bluetooth_revamped_interface || return
   revamped_cli_usage_error "$1"
 }
 
@@ -225,9 +225,9 @@ bluetooth_revamped_doctor_actions() {
 }
 
 bluetooth_revamped_doctor_key() {
-  bluetooth_revamped_doctor_key_name=$(bluetooth_revamped_popup_key)
+  bluetooth_revamped_doctor_key_name=$(bluetooth_revamped_popup_key) || return
   [ "${bluetooth_revamped_doctor_key_name}" != none ] || return 0
-  bluetooth_revamped_doctor_key_bound=$(bluetooth_revamped_binding "${bluetooth_revamped_doctor_key_name}")
+  bluetooth_revamped_doctor_key_bound=$(bluetooth_revamped_binding "${bluetooth_revamped_doctor_key_name}") || return
   case "${bluetooth_revamped_doctor_key_bound}" in
   "" | *bluetooth-revamped*) revamped_doctor_line "prefix ${bluetooth_revamped_doctor_key_name}" ok "opens the device popup" ;;
   *) revamped_doctor_line "prefix ${bluetooth_revamped_doctor_key_name}" warn "already bound, so the popup has no key; set @bluetooth_revamped_popup_key" ;;
@@ -235,11 +235,10 @@ bluetooth_revamped_doctor_key() {
 }
 
 bluetooth_revamped_doctor_settings() {
-  bluetooth_revamped_render_read
-  bluetooth_revamped_doctor_settings_interval=$(bluetooth_revamped_setting interval "")
-  bluetooth_revamped_doctor_settings_low=$(bluetooth_revamped_setting low "")
-  bluetooth_revamped_doctor_settings_notify=$(bluetooth_revamped_setting notify "")
-  # shellcheck disable=SC2154
+  bluetooth_revamped_render_read || return
+  bluetooth_revamped_doctor_settings_interval=$(bluetooth_revamped_setting interval "") || return
+  bluetooth_revamped_doctor_settings_low=$(bluetooth_revamped_setting low "") || return
+  bluetooth_revamped_doctor_settings_notify=$(bluetooth_revamped_setting notify "") || return
   revamped_doctor_settings "${BLUETOOTH_REVAMPED_KINDS}" "interval	${bluetooth_revamped_doctor_settings_interval}
 low	${bluetooth_revamped_doctor_settings_low}
 notify	${bluetooth_revamped_doctor_settings_notify}
@@ -250,28 +249,28 @@ bluetooth_revamped_doctor() {
   revamped_doctor_tmux
   bluetooth_revamped_doctor_source
   bluetooth_revamped_doctor_actions
-  bluetooth_revamped_doctor_key
-  bluetooth_revamped_doctor_settings
-  revamped_doctor_gum
+  bluetooth_revamped_doctor_key || return
+  bluetooth_revamped_doctor_settings || return
+  revamped_doctor_gum || return
   revamped_doctor_notifier
-  revamped_doctor_core_tools awk sed tr date stat
-  revamped_doctor_finish
+  revamped_doctor_core_tools awk sed tr date stat || return
+  revamped_doctor_finish || return
   [ "${REVAMPED_DOCTOR_MISSING}" -eq 0 ] || exit 1
 }
 
 bluetooth_revamped_list() {
-  bluetooth_revamped_refresh
+  bluetooth_revamped_refresh || return
   bluetooth_revamped_list_devices="${BLUETOOTH_REVAMPED_LIST}"
   if [ -n "${bluetooth_revamped_json}" ]; then
-    printf '%s\n' "${bluetooth_revamped_list_devices}" | bluetooth_revamped_json
+    printf '%s\n' "${bluetooth_revamped_list_devices}" | bluetooth_revamped_json || return
     return 0
   fi
   [ -z "${bluetooth_revamped_list_devices}" ] || printf '%s\n' "${bluetooth_revamped_list_devices}"
 }
 
 bluetooth_revamped_refresh_command() {
-  bluetooth_revamped_refresh
-  [ "${BLUETOOTH_REVAMPED_STORED}" = 1 ] || bluetooth_revamped_bad "no tmux server is running, so the reading has nowhere to go"
+  bluetooth_revamped_refresh || return
+  [ "${BLUETOOTH_REVAMPED_STORED}" = 1 ] || bluetooth_revamped_bad "no tmux server is running, so the reading has nowhere to go" || return
   bluetooth_revamped_refresh_count=$(bluetooth_revamped_render_count "${BLUETOOTH_REVAMPED_LIST}")
   case "${bluetooth_revamped_refresh_count}" in
   1) printf 'Refreshed. 1 device is connected.\n' ;;
@@ -288,8 +287,8 @@ bluetooth_revamped_status_command() {
 }
 
 bluetooth_revamped_menu() {
-  revamped_cli_require_terminal
-  bluetooth_revamped_choice=$(revamped_cli_menu "Show the devices" "Manage the devices" "Check this machine" "Help")
+  revamped_cli_require_terminal || return
+  bluetooth_revamped_choice=$(revamped_cli_menu "Show the devices" "Manage the devices" "Check this machine" "Help") || exit
   case "${bluetooth_revamped_choice}" in
   "Show the devices") bluetooth_revamped_list ;;
   "Manage the devices") bluetooth_revamped_popup ;;
@@ -318,12 +317,12 @@ bluetooth_revamped_value() {
 
 bluetooth_revamped_check_settings() {
   if [ -n "${BLUETOOTH_REVAMPED_INTERVAL+1}" ] && ! revamped_cache_is_number "${BLUETOOTH_REVAMPED_INTERVAL}"; then
-    bluetooth_revamped_bad "--interval must be a whole number of seconds, got: ${BLUETOOTH_REVAMPED_INTERVAL}"
+    bluetooth_revamped_bad "--interval must be a whole number of seconds, got: ${BLUETOOTH_REVAMPED_INTERVAL}" || return
   fi
   if [ -n "${BLUETOOTH_REVAMPED_LOW+1}" ] && ! revamped_cache_is_number "${BLUETOOTH_REVAMPED_LOW}"; then
-    bluetooth_revamped_bad "--low must be a whole number of percent, got: ${BLUETOOTH_REVAMPED_LOW}"
+    bluetooth_revamped_bad "--low must be a whole number of percent, got: ${BLUETOOTH_REVAMPED_LOW}" || return
   fi
-  bluetooth_revamped_check_switch icons "${BLUETOOTH_REVAMPED_ICONS-0}"
+  bluetooth_revamped_check_switch icons "${BLUETOOTH_REVAMPED_ICONS-0}" || return
   bluetooth_revamped_check_switch notify "${BLUETOOTH_REVAMPED_NOTIFY-0}"
 }
 
@@ -335,7 +334,7 @@ bluetooth_revamped_check_switch() {
 }
 
 bluetooth_revamped_bad() {
-  bluetooth_revamped_interface
+  bluetooth_revamped_interface || return
   revamped_cli_die "$1"
 }
 
@@ -365,30 +364,30 @@ bluetooth_revamped_main() {
     0:--json) bluetooth_revamped_json=1 ;;
     0:--theme=* | 0:--interval=* | 0:--format=* | 0:--separator=* | 0:--icon=* | 0:--icons=* | 0:--notify=* | 0:--low=* | 0:--popup-key=*) bluetooth_revamped_option "${bluetooth_revamped_arg%%=*}" "${bluetooth_revamped_arg#*=}" ;;
     0:--theme | 0:--interval | 0:--format | 0:--separator | 0:--icon | 0:--icons | 0:--notify | 0:--low | 0:--popup-key)
-      bluetooth_revamped_value "${bluetooth_revamped_arg}" "${bluetooth_revamped_count}"
+      bluetooth_revamped_value "${bluetooth_revamped_arg}" "${bluetooth_revamped_count}" || return
       bluetooth_revamped_option "${bluetooth_revamped_arg}" "$1"
       shift
       bluetooth_revamped_count=$((bluetooth_revamped_count - 1))
       ;;
     0:-h | 0:-V | 0:--help | 0:--version) set -- "$@" "${bluetooth_revamped_arg}" ;;
-    0:-?*) bluetooth_revamped_usage "unknown option '${bluetooth_revamped_arg}'" ;;
+    0:-?*) bluetooth_revamped_usage "unknown option '${bluetooth_revamped_arg}'" || return ;;
     *) set -- "$@" "${bluetooth_revamped_arg}" ;;
     esac
   done
-  bluetooth_revamped_check_settings
+  bluetooth_revamped_check_settings || return
   bluetooth_revamped_run "${bluetooth_revamped_theme}" "$@"
 }
 
 bluetooth_revamped_run() {
   bluetooth_revamped_run_theme="$1"
   shift
-  [ -z "${bluetooth_revamped_json}" ] || [ "${1:-}" = list ] || bluetooth_revamped_usage "option '--json' works only with list"
+  [ -z "${bluetooth_revamped_json}" ] || [ "${1:-}" = list ] || bluetooth_revamped_usage "option '--json' works only with list" || return
   case "${1:-}" in
   status) bluetooth_revamped_status_command "${2:-}" ;;
   refresh) bluetooth_revamped_refresh_command ;;
   *)
-    bluetooth_revamped_interface
-    revamped_cli_start "${bluetooth_revamped_run_theme}"
+    bluetooth_revamped_interface || return
+    revamped_cli_start "${bluetooth_revamped_run_theme}" || return
     bluetooth_revamped_dispatch "$@"
     ;;
   esac

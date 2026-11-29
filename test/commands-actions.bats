@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034
 
 # shellcheck source=test/commands_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/commands_helpers.bash"
@@ -42,10 +41,10 @@ source "${BATS_TEST_DIRNAME:-.}/commands_helpers.bash"
 
 @test "commands - power on, off and toggle say the new state" {
   # Arrange
-  export REVAMPED_TEST_BLUETOOTH_POWER=1
+  local bluetooth_power=1
 
   # Act
-  tool power toggle
+  REVAMPED_TEST_BLUETOOTH_POWER="${bluetooth_power}" tool power toggle
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -130,11 +129,11 @@ source "${BATS_TEST_DIRNAME:-.}/commands_helpers.bash"
 
 @test "commands - the popup turns Bluetooth off while it is on and on while it is off" {
   # Arrange
-  export REVAMPED_TEST_BLUETOOTH_POWER=0
-  gum_answers "Turn Bluetooth on"
+  local bluetooth_power=0
+  REVAMPED_TEST_BLUETOOTH_POWER="${bluetooth_power}" gum_answers "Turn Bluetooth on"
 
   # Act
-  tool popup
+  REVAMPED_TEST_BLUETOOTH_POWER="${bluetooth_power}" tool popup
 
   # Assert
   [[ "${output}" == *"Bluetooth is on."* ]]
@@ -143,11 +142,11 @@ source "${BATS_TEST_DIRNAME:-.}/commands_helpers.bash"
 
 @test "commands - the popup offers to turn Bluetooth off while it is on" {
   # Arrange
-  export REVAMPED_TEST_BLUETOOTH_POWER=1
-  gum_answers "Turn Bluetooth off"
+  local bluetooth_power=1
+  REVAMPED_TEST_BLUETOOTH_POWER="${bluetooth_power}" gum_answers "Turn Bluetooth off"
 
   # Act
-  tool popup
+  REVAMPED_TEST_BLUETOOTH_POWER="${bluetooth_power}" tool popup
 
   # Assert
   [[ "${output}" == *"Bluetooth is off."* ]]
@@ -277,7 +276,7 @@ source "${BATS_TEST_DIRNAME:-.}/commands_helpers.bash"
 @test "commands - doctor warns when the popup key is already bound" {
   # Arrange
   mkdir -p "${BATS_TEST_TMPDIR}/stubs"
-  printf '#!/bin/sh\nif [ "$1" = list-keys ]; then printf "bind-key -T prefix M-h split-window\\n"; exit 0; fi\nexec "%s/bin/tmux" "$@"\n' "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
+  printf "#!/bin/sh\\nif [ \"\$1\" = list-keys ]; then printf \"bind-key -T prefix M-h split-window\\\\n\"; exit 0; fi\\nexec \"%s/bin/tmux\" \"\$@\"\\n" "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
   chmod +x "${BATS_TEST_TMPDIR}/stubs/tmux"
 
   # Act

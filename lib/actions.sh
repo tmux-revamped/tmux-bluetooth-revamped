@@ -1,10 +1,9 @@
 #!/bin/sh
-# shellcheck disable=SC2034
 
 [ -n "${BLUETOOTH_REVAMPED_ACTIONS_LOADED:-}" ] && return 0
 BLUETOOTH_REVAMPED_ACTIONS_LOADED=1
 
-# shellcheck source=SCRIPTDIR/bluetooth.sh
+# shellcheck source=SCRIPTDIR/../lib/bluetooth.sh
 . "${REVAMPED_LIB:?}/bluetooth.sh"
 
 bluetooth_revamped_popup_key() {
@@ -61,19 +60,19 @@ bluetooth_revamped_run_tool() {
 bluetooth_revamped_action() {
   bluetooth_revamped_need_tool "$1"
   [ -z "${BLUETOOTH_REVAMPED_PROBLEM}" ] || return 0
-  bluetooth_revamped_collect
-  bluetooth_revamped_action_match=$(bluetooth_revamped_find "$2")
+  bluetooth_revamped_collect || return
+  bluetooth_revamped_action_match=$(bluetooth_revamped_find "$2") || return
   if [ -z "${bluetooth_revamped_action_match}" ]; then
     BLUETOOTH_REVAMPED_PROBLEM="no paired device is named or addressed '$2'"
     return 0
   fi
-  bluetooth_revamped_action_address=$(printf '%s\n' "${bluetooth_revamped_action_match}" | cut -f 2)
-  bluetooth_revamped_action_name=$(printf '%s\n' "${bluetooth_revamped_action_match}" | cut -f 3)
+  bluetooth_revamped_action_address=$(printf '%s\n' "${bluetooth_revamped_action_match}" | cut -f 2) || return
+  bluetooth_revamped_action_name=$(printf '%s\n' "${bluetooth_revamped_action_match}" | cut -f 3) || return
   if ! bluetooth_revamped_run_tool "$1" "${bluetooth_revamped_action_address}"; then
     BLUETOOTH_REVAMPED_PROBLEM="${BLUETOOTH_REVAMPED_TOOL} could not $1 ${bluetooth_revamped_action_name}"
     return 0
   fi
-  bluetooth_revamped_refresh
+  bluetooth_revamped_refresh || return
   BLUETOOTH_REVAMPED_DONE="${bluetooth_revamped_action_name} is $1ed."
 }
 
@@ -102,7 +101,7 @@ bluetooth_revamped_power() {
     BLUETOOTH_REVAMPED_PROBLEM="${BLUETOOTH_REVAMPED_TOOL} could not turn Bluetooth ${bluetooth_revamped_power_want}"
     return 0
   fi
-  bluetooth_revamped_refresh
+  bluetooth_revamped_refresh || return
   BLUETOOTH_REVAMPED_DONE="Bluetooth is ${bluetooth_revamped_power_want}."
 }
 

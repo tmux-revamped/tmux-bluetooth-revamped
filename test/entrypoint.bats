@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/tmux_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/tmux_helpers.bash"
@@ -93,7 +92,7 @@ placeholder_command() {
 
 @test "entrypoint - a checkout path with a space, a hash and a quote still runs" {
   # Arrange
-  local copy="${BATS_TEST_TMPDIR}/it's #1 dir"
+  local copy="${BATS_TEST_TMPDIR:?}/it's #1 dir"
   mkdir -p "${copy}"
   cp -Rf "${ROOT}/bin" "${ROOT}/lib" "${ROOT}/bluetooth-revamped.tmux" "${copy}/"
   set_option status-right '#{bluetooth_count}'

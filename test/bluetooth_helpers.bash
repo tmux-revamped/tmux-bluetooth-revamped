@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
@@ -29,6 +28,7 @@ stored() {
   local key
   key=$(printf '%s' "g.-.$1" | tr -c 'A-Za-z0-9_.-' '_')
   STORED=$(<"${REVAMPED_TEST_TMUX_DIR}/${key}")
+  export STORED
 }
 
 macos_dump() {

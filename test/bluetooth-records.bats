@@ -1,16 +1,15 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034
 
 # shellcheck source=test/bluetooth_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/bluetooth_helpers.bash"
 
 @test "bluetooth - macOS records every paired device with its state, address, type and battery" {
   # Arrange
-  export REVAMPED_TEST_UNAME_S=Darwin
-  macos_dump
+  local uname_s=Darwin
+  REVAMPED_TEST_UNAME_S="${uname_s}" macos_dump
 
   # Act
-  lib_run bluetooth 'bluetooth_revamped_records "$(cat "${REVAMPED_TEST_BLUETOOTH_DUMP}")"'
+  REVAMPED_TEST_UNAME_S="${uname_s}" lib_run bluetooth "bluetooth_revamped_records \"\$(cat \"\${REVAMPED_TEST_BLUETOOTH_DUMP}\")\""
 
   # Assert
   [[ "${lines[0]}" == $'connected\tAA:BB:CC:00:00:01\theadphones\t15\tAirPods Pro' ]]
@@ -21,11 +20,11 @@ source "${BATS_TEST_DIRNAME:-.}/bluetooth_helpers.bash"
 
 @test "bluetooth - macOS names every kind of device it knows" {
   # Arrange
-  export REVAMPED_TEST_UNAME_S=Darwin
-  dump 'Bluetooth:\n      Connected:\n          A:\n              Minor Type: Gamepad\n          B:\n              Minor Type: Speaker\n          C:\n              Minor Type: Smartphone\n          D:\n              Minor Type: Watch\n          E:\n              Minor Type: Toaster\n          F:\n              Case Battery Level: 70%\n'
+  local uname_s=Darwin
+  REVAMPED_TEST_UNAME_S="${uname_s}" dump 'Bluetooth:\n      Connected:\n          A:\n              Minor Type: Gamepad\n          B:\n              Minor Type: Speaker\n          C:\n              Minor Type: Smartphone\n          D:\n              Minor Type: Watch\n          E:\n              Minor Type: Toaster\n          F:\n              Case Battery Level: 70%\n'
 
   # Act
-  lib_run bluetooth 'bluetooth_revamped_records "$(cat "${REVAMPED_TEST_BLUETOOTH_DUMP}")" | cut -f 3,4'
+  REVAMPED_TEST_UNAME_S="${uname_s}" lib_run bluetooth "bluetooth_revamped_records \"\$(cat \"\${REVAMPED_TEST_BLUETOOTH_DUMP}\")\" | cut -f 3,4"
 
   # Assert
   [[ "${output}" == $'gamepad\t\nspeaker\t\nphone\t\nwatch\t\nother\t\nother\t70' ]]
@@ -33,11 +32,11 @@ source "${BATS_TEST_DIRNAME:-.}/bluetooth_helpers.bash"
 
 @test "bluetooth - Linux records paired devices from bluetoothctl with upower's kind and battery" {
   # Arrange
-  export REVAMPED_TEST_UNAME_S=Linux
-  linux_dumps
+  local uname_s=Linux
+  REVAMPED_TEST_UNAME_S="${uname_s}" linux_dumps
 
   # Act
-  lib_run bluetooth 'bluetooth_revamped_records "$(cat "${REVAMPED_TEST_BLUETOOTH_DUMP}")"'
+  REVAMPED_TEST_UNAME_S="${uname_s}" lib_run bluetooth "bluetooth_revamped_records \"\$(cat \"\${REVAMPED_TEST_BLUETOOTH_DUMP}\")\""
 
   # Assert
   [[ "${lines[0]}" == $'connected\tAA:BB:CC:00:00:01\theadphones\t80\tWH-1000XM4' ]]
@@ -62,11 +61,11 @@ source "${BATS_TEST_DIRNAME:-.}/bluetooth_helpers.bash"
 
 @test "bluetooth - Linux has no records without bluetoothctl" {
   # Arrange
-  export REVAMPED_TEST_UNAME_S=Linux
-  harness_hide bluetoothctl
+  local uname_s=Linux
+  REVAMPED_TEST_UNAME_S="${uname_s}" harness_hide bluetoothctl
 
   # Act
-  lib_run bluetooth 'bluetooth_revamped_records anything'
+  REVAMPED_TEST_UNAME_S="${uname_s}" lib_run bluetooth 'bluetooth_revamped_records anything'
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -75,26 +74,27 @@ source "${BATS_TEST_DIRNAME:-.}/bluetooth_helpers.bash"
 
 @test "bluetooth - refresh stores the records next to the device list" {
   # Arrange
-  export REVAMPED_TEST_UNAME_S=Darwin
-  macos_dump
+  local uname_s=Darwin
+  REVAMPED_TEST_UNAME_S="${uname_s}" macos_dump
 
   # Act
-  lib_call bluetooth bluetooth_revamped_refresh
+  REVAMPED_TEST_UNAME_S="${uname_s}" lib_call bluetooth bluetooth_revamped_refresh
 
   # Assert
-  stored @bluetooth_revamped_details
+  REVAMPED_TEST_UNAME_S="${uname_s}" stored @bluetooth_revamped_details
   [[ "${STORED}" == *$'connected\tAA:BB:CC:00:00:02\tmouse\t50\tMX Master 3S'* ]]
-  stored @bluetooth_revamped_device
+  REVAMPED_TEST_UNAME_S="${uname_s}" stored @bluetooth_revamped_device
   [[ "${STORED}" == $'AirPods Pro 15%\nMX Master 3S 50%' ]]
 }
 
 @test "bluetooth - refresh stores nothing more when no tmux server answers" {
   # Arrange
-  export REVAMPED_TEST_UNAME_S=Darwin REVAMPED_TEST_TMUX_FAIL=1
-  macos_dump
+  local uname_s=Darwin
+  local tmux_fail=1
+  REVAMPED_TEST_UNAME_S="${uname_s}" REVAMPED_TEST_TMUX_FAIL="${tmux_fail}" macos_dump
 
   # Act
-  lib_run bluetooth 'bluetooth_revamped_refresh; printf "%s\n" "${BLUETOOTH_REVAMPED_STORED}"'
+  REVAMPED_TEST_UNAME_S="${uname_s}" REVAMPED_TEST_TMUX_FAIL="${tmux_fail}" lib_run bluetooth "bluetooth_revamped_refresh; printf \"%s\\n\" \"\${BLUETOOTH_REVAMPED_STORED}\""
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -128,49 +128,52 @@ source "${BATS_TEST_DIRNAME:-.}/bluetooth_helpers.bash"
 
 @test "bluetooth - a low battery sends one notification while it stays low" {
   # Arrange
-  export REVAMPED_TEST_UNAME_S=Darwin BLUETOOTH_REVAMPED_NOTIFY=1
-  stub_command osascript
-  macos_dump
-  lib_call bluetooth bluetooth_revamped_refresh
+  local uname_s=Darwin
+  local bluetooth_revamped_notify=1
+  REVAMPED_TEST_UNAME_S="${uname_s}" BLUETOOTH_REVAMPED_NOTIFY="${bluetooth_revamped_notify}" stub_command osascript
+  REVAMPED_TEST_UNAME_S="${uname_s}" BLUETOOTH_REVAMPED_NOTIFY="${bluetooth_revamped_notify}" macos_dump
+  REVAMPED_TEST_UNAME_S="${uname_s}" BLUETOOTH_REVAMPED_NOTIFY="${bluetooth_revamped_notify}" lib_call bluetooth bluetooth_revamped_refresh
 
   # Act
-  lib_call bluetooth bluetooth_revamped_refresh
+  REVAMPED_TEST_UNAME_S="${uname_s}" BLUETOOTH_REVAMPED_NOTIFY="${bluetooth_revamped_notify}" lib_call bluetooth bluetooth_revamped_refresh
 
   # Assert
-  run stub_calls osascript
+  REVAMPED_TEST_UNAME_S="${uname_s}" BLUETOOTH_REVAMPED_NOTIFY="${bluetooth_revamped_notify}" run stub_calls osascript
   local sent
   sent=$(grep -c 'is at' <<<"${output}")
   [[ "${sent}" -eq 1 ]]
   [[ "${output}" == *"Bluetooth battery low"* ]]
   [[ "${output}" == *"AirPods Pro is at 15%."* ]]
-  stored @bluetooth_revamped_notified
+  REVAMPED_TEST_UNAME_S="${uname_s}" BLUETOOTH_REVAMPED_NOTIFY="${bluetooth_revamped_notify}" stored @bluetooth_revamped_notified
   [[ "${STORED}" == "AirPods Pro" ]]
 }
 
 @test "bluetooth - a battery that recovers can notify again later" {
   # Arrange
-  export REVAMPED_TEST_UNAME_S=Darwin BLUETOOTH_REVAMPED_NOTIFY=1 BLUETOOTH_REVAMPED_LOW=10
-  stub_command osascript
-  option @bluetooth_revamped_notified "AirPods Pro"
-  macos_dump
+  local uname_s=Darwin
+  local bluetooth_revamped_notify=1
+  export BLUETOOTH_REVAMPED_LOW=10
+  REVAMPED_TEST_UNAME_S="${uname_s}" BLUETOOTH_REVAMPED_NOTIFY="${bluetooth_revamped_notify}" stub_command osascript
+  REVAMPED_TEST_UNAME_S="${uname_s}" BLUETOOTH_REVAMPED_NOTIFY="${bluetooth_revamped_notify}" option @bluetooth_revamped_notified "AirPods Pro"
+  REVAMPED_TEST_UNAME_S="${uname_s}" BLUETOOTH_REVAMPED_NOTIFY="${bluetooth_revamped_notify}" macos_dump
 
   # Act
-  lib_call bluetooth bluetooth_revamped_refresh
+  REVAMPED_TEST_UNAME_S="${uname_s}" BLUETOOTH_REVAMPED_NOTIFY="${bluetooth_revamped_notify}" lib_call bluetooth bluetooth_revamped_refresh
 
   # Assert
   [[ ! -e "${BATS_TEST_TMPDIR}/osascript.calls" ]]
-  stored @bluetooth_revamped_notified
+  REVAMPED_TEST_UNAME_S="${uname_s}" BLUETOOTH_REVAMPED_NOTIFY="${bluetooth_revamped_notify}" stored @bluetooth_revamped_notified
   [[ -z "${STORED}" ]]
 }
 
 @test "bluetooth - no notification while notifications are off" {
   # Arrange
-  export REVAMPED_TEST_UNAME_S=Darwin
-  stub_command osascript
-  macos_dump
+  local uname_s=Darwin
+  REVAMPED_TEST_UNAME_S="${uname_s}" stub_command osascript
+  REVAMPED_TEST_UNAME_S="${uname_s}" macos_dump
 
   # Act
-  lib_call bluetooth bluetooth_revamped_refresh
+  REVAMPED_TEST_UNAME_S="${uname_s}" lib_call bluetooth bluetooth_revamped_refresh
 
   # Assert
   [[ ! -e "${BATS_TEST_TMPDIR}/osascript.calls" ]]
@@ -199,12 +202,23 @@ source "${BATS_TEST_DIRNAME:-.}/bluetooth_helpers.bash"
   [[ "${output}" == "A 1%, B 2%" ]]
 }
 
-@test "bluetooth - device renders with the defaults when no tmux server answers" {
+@test "bluetooth - a separator that holds a tab is read whole" {
   # Arrange
-  export REVAMPED_TEST_TMUX_FAIL=1
+  option @bluetooth_revamped_separator $' \t '
 
   # Act
   lib_call bluetooth bluetooth_revamped_render_device $'A 1%\nB 2%'
+
+  # Assert
+  [[ "${output}" == $'A 1% \t B 2%' ]]
+}
+
+@test "bluetooth - device renders with the defaults when no tmux server answers" {
+  # Arrange
+  local tmux_fail=1
+
+  # Act
+  REVAMPED_TEST_TMUX_FAIL="${tmux_fail}" lib_call bluetooth bluetooth_revamped_render_device $'A 1%\nB 2%'
 
   # Assert
   [[ "${output}" == "A 1%, B 2%" ]]
@@ -213,7 +227,9 @@ source "${BATS_TEST_DIRNAME:-.}/bluetooth_helpers.bash"
 @test "bluetooth - the environment wins over the options the renderer reads" {
   # Arrange
   option @bluetooth_revamped_separator ' / '
-  export BLUETOOTH_REVAMPED_SEPARATOR='+' BLUETOOTH_REVAMPED_FORMAT='<%s>' BLUETOOTH_REVAMPED_ICONS=0
+  export BLUETOOTH_REVAMPED_SEPARATOR='+'
+  export BLUETOOTH_REVAMPED_FORMAT='<%s>'
+  export BLUETOOTH_REVAMPED_ICONS=0
 
   # Act
   lib_call bluetooth bluetooth_revamped_render_device $'A 1%\nB 2%'

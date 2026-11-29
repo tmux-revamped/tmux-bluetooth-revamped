@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034
 
 # shellcheck source=test/commands_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/commands_helpers.bash"
@@ -73,10 +72,10 @@ source "${BATS_TEST_DIRNAME:-.}/commands_helpers.bash"
 @test "commands - an option wins over the environment" {
   # Arrange
   stored_reading
-  export BLUETOOTH_REVAMPED_ICON=env
+  local bluetooth_revamped_icon=env
 
   # Act
-  tool --icon=flag status icon
+  BLUETOOTH_REVAMPED_ICON="${bluetooth_revamped_icon}" tool --icon=flag status icon
 
   # Assert
   [[ "${output}" == "flag" ]]
@@ -85,11 +84,11 @@ source "${BATS_TEST_DIRNAME:-.}/commands_helpers.bash"
 @test "commands - the environment wins over the tmux option" {
   # Arrange
   stored_reading
-  export BLUETOOTH_REVAMPED_ICON=env
+  local bluetooth_revamped_icon=env
   printf 'tmux' >"${REVAMPED_TEST_TMUX_DIR}/g.-._bluetooth_revamped_icon"
 
   # Act
-  tool status icon
+  BLUETOOTH_REVAMPED_ICON="${bluetooth_revamped_icon}" tool status icon
 
   # Assert
   [[ "${output}" == "env" ]]
@@ -242,10 +241,10 @@ source "${BATS_TEST_DIRNAME:-.}/commands_helpers.bash"
 
 @test "commands - doctor checks upower on Linux" {
   # Arrange
-  export REVAMPED_TEST_UNAME_S=Linux
+  local uname_s=Linux
 
   # Act
-  tool doctor
+  REVAMPED_TEST_UNAME_S="${uname_s}" tool doctor
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -254,11 +253,11 @@ source "${BATS_TEST_DIRNAME:-.}/commands_helpers.bash"
 
 @test "commands - doctor exits 1 on Linux without upower" {
   # Arrange
-  export REVAMPED_TEST_UNAME_S=Linux
-  harness_hide upower
+  local uname_s=Linux
+  REVAMPED_TEST_UNAME_S="${uname_s}" harness_hide upower
 
   # Act
-  tool doctor
+  REVAMPED_TEST_UNAME_S="${uname_s}" tool doctor
 
   # Assert
   [[ "${status}" -eq 1 ]]
@@ -279,10 +278,10 @@ source "${BATS_TEST_DIRNAME:-.}/commands_helpers.bash"
 
 @test "commands - doctor warns on a system with no Bluetooth reader" {
   # Arrange
-  export REVAMPED_TEST_UNAME_S=FreeBSD
+  local uname_s=FreeBSD
 
   # Act
-  tool doctor
+  REVAMPED_TEST_UNAME_S="${uname_s}" tool doctor
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -291,7 +290,8 @@ source "${BATS_TEST_DIRNAME:-.}/commands_helpers.bash"
 
 @test "commands - an inherited internal variable of the plugin is ignored" {
   # Arrange
-  export BLUETOOTH_REVAMPED_CORE_LOADED=1 BLUETOOTH_REVAMPED_DEFAULT_ICON=fake
+  export BLUETOOTH_REVAMPED_CORE_LOADED=1
+  export BLUETOOTH_REVAMPED_DEFAULT_ICON=fake
 
   # Act
   tool version
@@ -321,10 +321,10 @@ source "${BATS_TEST_DIRNAME:-.}/commands_helpers.bash"
 
 @test "commands - status renders empty when no tmux server answers" {
   # Arrange
-  export REVAMPED_TEST_TMUX_FAIL=1
+  local tmux_fail=1
 
   # Act
-  tool status device
+  REVAMPED_TEST_TMUX_FAIL="${tmux_fail}" tool status device
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -333,10 +333,10 @@ source "${BATS_TEST_DIRNAME:-.}/commands_helpers.bash"
 
 @test "commands - list still prints the devices when no tmux server answers" {
   # Arrange
-  export REVAMPED_TEST_TMUX_FAIL=1
+  local tmux_fail=1
 
   # Act
-  tool list
+  REVAMPED_TEST_TMUX_FAIL="${tmux_fail}" tool list
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -345,10 +345,10 @@ source "${BATS_TEST_DIRNAME:-.}/commands_helpers.bash"
 
 @test "commands - refresh says why it fails when no tmux server answers" {
   # Arrange
-  export REVAMPED_TEST_TMUX_FAIL=1
+  local tmux_fail=1
 
   # Act
-  tool refresh
+  REVAMPED_TEST_TMUX_FAIL="${tmux_fail}" tool refresh
 
   # Assert
   [[ "${status}" -eq 1 ]]

@@ -1,5 +1,4 @@
 #!/bin/sh
-# shellcheck disable=SC2034
 
 [ -n "${BLUETOOTH_REVAMPED_CORE_LOADED:-}" ] && return 0
 BLUETOOTH_REVAMPED_CORE_LOADED=1

@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
@@ -23,7 +22,7 @@ linux() {
 }
 
 act() {
-  lib_run actions "$1"' ; printf "problem=%s\n" "${BLUETOOTH_REVAMPED_PROBLEM}"; printf "done=%s\n" "${BLUETOOTH_REVAMPED_DONE}"'
+  lib_run actions "$1"" ; printf \"problem=%s\\n\" \"\${BLUETOOTH_REVAMPED_PROBLEM}\"; printf \"done=%s\\n\" \"\${BLUETOOTH_REVAMPED_DONE}\""
 }
 
 @test "actions - connect on macOS runs blueutil with the device's address" {
@@ -76,10 +75,10 @@ act() {
 @test "actions - a tool that fails is a problem" {
   # Arrange
   macos
-  export REVAMPED_TEST_BLUETOOTH_FAIL=1
+  local bluetooth_fail=1
 
   # Act
-  act 'bluetooth_revamped_action connect "Magic Keyboard"'
+  REVAMPED_TEST_BLUETOOTH_FAIL="${bluetooth_fail}" act 'bluetooth_revamped_action connect "Magic Keyboard"'
 
   # Assert
   [[ "${output}" == $'problem=blueutil could not connect Magic Keyboard\ndone=' ]]
@@ -125,10 +124,10 @@ act() {
 @test "actions - toggle turns Bluetooth off when it is on, on macOS" {
   # Arrange
   macos
-  export REVAMPED_TEST_BLUETOOTH_POWER=1
+  local bluetooth_power=1
 
   # Act
-  act 'bluetooth_revamped_power toggle'
+  REVAMPED_TEST_BLUETOOTH_POWER="${bluetooth_power}" act 'bluetooth_revamped_power toggle'
 
   # Assert
   [[ "${output}" == $'problem=\ndone=Bluetooth is off.' ]]
@@ -137,10 +136,10 @@ act() {
 @test "actions - toggle turns Bluetooth on when it is off, on Linux" {
   # Arrange
   linux
-  export REVAMPED_TEST_BLUETOOTH_POWER=0
+  local bluetooth_power=0
 
   # Act
-  act 'bluetooth_revamped_power toggle'
+  REVAMPED_TEST_BLUETOOTH_POWER="${bluetooth_power}" act 'bluetooth_revamped_power toggle'
 
   # Assert
   [[ "${output}" == $'problem=\ndone=Bluetooth is on.' ]]
@@ -150,10 +149,10 @@ act() {
 @test "actions - a power switch that fails is a problem" {
   # Arrange
   linux
-  export REVAMPED_TEST_BLUETOOTH_FAIL=1
+  local bluetooth_fail=1
 
   # Act
-  act 'bluetooth_revamped_power off'
+  REVAMPED_TEST_BLUETOOTH_FAIL="${bluetooth_fail}" act 'bluetooth_revamped_power off'
 
   # Assert
   [[ "${output}" == $'problem=bluetoothctl could not turn Bluetooth off\ndone=' ]]
@@ -161,10 +160,10 @@ act() {
 
 @test "actions - the power state reads on and off on both systems" {
   # Arrange
-  export REVAMPED_TEST_BLUETOOTH_POWER=0
+  local bluetooth_power=0
 
   # Act
-  lib_run actions 'export REVAMPED_TEST_UNAME_S=Darwin; bluetooth_revamped_power_state; export REVAMPED_TEST_UNAME_S=Linux REVAMPED_TEST_BLUETOOTH_POWER=1; bluetooth_revamped_power_state'
+  REVAMPED_TEST_BLUETOOTH_POWER="${bluetooth_power}" lib_run actions 'export REVAMPED_TEST_UNAME_S=Darwin; bluetooth_revamped_power_state; export REVAMPED_TEST_UNAME_S=Linux REVAMPED_TEST_BLUETOOTH_POWER=1; bluetooth_revamped_power_state'
 
   # Assert
   [[ "${output}" == $'off\non' ]]

@@ -3,15 +3,17 @@
 [ -n "${BLUETOOTH_REVAMPED_BLUETOOTH_LOADED:-}" ] && return 0
 BLUETOOTH_REVAMPED_BLUETOOTH_LOADED=1
 
-# shellcheck source=SCRIPTDIR/state.sh
+# shellcheck source=SCRIPTDIR/../lib/state.sh
 . "${REVAMPED_LIB:?}/state.sh"
-# shellcheck source=SCRIPTDIR/platform.sh
+# shellcheck source=SCRIPTDIR/../lib/platform.sh
 . "${REVAMPED_LIB:?}/platform.sh"
-# shellcheck source=SCRIPTDIR/command.sh
+# shellcheck source=SCRIPTDIR/../lib/command.sh
 . "${REVAMPED_LIB:?}/command.sh"
-# shellcheck source=SCRIPTDIR/cache.sh
+# shellcheck source=SCRIPTDIR/../lib/cache.sh
 . "${REVAMPED_LIB:?}/cache.sh"
-# shellcheck source=SCRIPTDIR/notify.sh
+# shellcheck source=SCRIPTDIR/../lib/publish.sh
+. "${REVAMPED_LIB:?}/publish.sh"
+# shellcheck source=SCRIPTDIR/../lib/notify.sh
 . "${REVAMPED_LIB:?}/notify.sh"
 
 bluetooth_revamped_parse_macos() {
@@ -110,7 +112,7 @@ bluetooth_revamped_records_linux() {
 
 bluetooth_revamped_records() {
   if revamped_is_macos; then
-    printf '%s\n' "$1" | bluetooth_revamped_records_macos
+    printf '%s\n' "$1" | bluetooth_revamped_records_macos || return
     return 0
   fi
   revamped_has_command bluetoothctl || return 0
@@ -137,20 +139,27 @@ bluetooth_revamped_setting() {
 }
 
 bluetooth_revamped_interval() {
-  bluetooth_revamped_interval_value=$(bluetooth_revamped_setting interval "${BLUETOOTH_REVAMPED_DEFAULT_INTERVAL}")
+  bluetooth_revamped_interval_value=$(bluetooth_revamped_setting interval "${BLUETOOTH_REVAMPED_DEFAULT_INTERVAL}") || return
   revamped_cache_is_number "${bluetooth_revamped_interval_value}" || bluetooth_revamped_interval_value="${BLUETOOTH_REVAMPED_DEFAULT_INTERVAL}"
   printf '%s\n' "${bluetooth_revamped_interval_value}"
 }
 
+bluetooth_revamped_render_take() {
+  revamped_tmux_decode "${bluetooth_revamped_render_read_rest%%	*}" || return
+  bluetooth_revamped_render_read_rest="${bluetooth_revamped_render_read_rest#*	}"
+}
+
 bluetooth_revamped_render_read() {
-  bluetooth_revamped_render_read_raw=$(tmux display-message -p '#{@bluetooth_revamped_separator}	#{@bluetooth_revamped_format}	#{@bluetooth_revamped_icons}	#{@bluetooth_revamped_details}' 2>/dev/null) || bluetooth_revamped_render_read_raw="			"
-  bluetooth_revamped_render_read_rest="${bluetooth_revamped_render_read_raw}"
-  BLUETOOTH_REVAMPED_RENDER_SEPARATOR="${bluetooth_revamped_render_read_rest%%	*}"
-  bluetooth_revamped_render_read_rest="${bluetooth_revamped_render_read_rest#*	}"
-  BLUETOOTH_REVAMPED_RENDER_FORMAT="${bluetooth_revamped_render_read_rest%%	*}"
-  bluetooth_revamped_render_read_rest="${bluetooth_revamped_render_read_rest#*	}"
-  BLUETOOTH_REVAMPED_RENDER_ICONS="${bluetooth_revamped_render_read_rest%%	*}"
-  BLUETOOTH_REVAMPED_RENDER_DETAILS="${bluetooth_revamped_render_read_rest#*	}"
+  bluetooth_revamped_render_read_rest=$(revamped_tmux_fields '#{@bluetooth_revamped_separator}	#{@bluetooth_revamped_format}	#{@bluetooth_revamped_icons}	#{@bluetooth_revamped_details}') || return
+  bluetooth_revamped_render_read_rest="${bluetooth_revamped_render_read_rest}	"
+  bluetooth_revamped_render_take || return
+  BLUETOOTH_REVAMPED_RENDER_SEPARATOR="${REVAMPED_TMUX_VALUE}"
+  bluetooth_revamped_render_take || return
+  BLUETOOTH_REVAMPED_RENDER_FORMAT="${REVAMPED_TMUX_VALUE}"
+  bluetooth_revamped_render_take || return
+  BLUETOOTH_REVAMPED_RENDER_ICONS="${REVAMPED_TMUX_VALUE}"
+  bluetooth_revamped_render_take || return
+  BLUETOOTH_REVAMPED_RENDER_DETAILS="${REVAMPED_TMUX_VALUE}"
   [ -n "${BLUETOOTH_REVAMPED_RENDER_SEPARATOR}" ] || BLUETOOTH_REVAMPED_RENDER_SEPARATOR="${BLUETOOTH_REVAMPED_DEFAULT_SEPARATOR}"
   [ -n "${BLUETOOTH_REVAMPED_RENDER_FORMAT}" ] || BLUETOOTH_REVAMPED_RENDER_FORMAT="${BLUETOOTH_REVAMPED_DEFAULT_FORMAT}"
   [ -z "${BLUETOOTH_REVAMPED_SEPARATOR+1}" ] || BLUETOOTH_REVAMPED_RENDER_SEPARATOR="${BLUETOOTH_REVAMPED_SEPARATOR}"
@@ -172,7 +181,7 @@ bluetooth_revamped_render_device() {
     printf '\n'
     return 0
   fi
-  bluetooth_revamped_render_read
+  bluetooth_revamped_render_read || return
   bluetooth_revamped_render_device_list="$1"
   [ "${BLUETOOTH_REVAMPED_RENDER_ICONS}" != 1 ] || bluetooth_revamped_render_device_list=$(bluetooth_revamped_iconify "$1" "${BLUETOOTH_REVAMPED_RENDER_DETAILS}")
   bluetooth_revamped_render_device_out=""
@@ -184,8 +193,7 @@ bluetooth_revamped_render_device() {
   done <<EOF
 ${bluetooth_revamped_render_device_list}
 EOF
-  # shellcheck disable=SC2059
-  printf "${BLUETOOTH_REVAMPED_RENDER_FORMAT}" "${bluetooth_revamped_render_device_out}"
+  revamped_publish_format "${BLUETOOTH_REVAMPED_RENDER_FORMAT}" "${bluetooth_revamped_render_device_out}"
 }
 
 bluetooth_revamped_iconify() {
@@ -255,12 +263,12 @@ EOF
 
 bluetooth_revamped_collect() {
   bluetooth_revamped_collect_raw=$(bluetooth_revamped_raw) || bluetooth_revamped_collect_raw=""
-  BLUETOOTH_REVAMPED_LIST=$(printf '%s\n' "${bluetooth_revamped_collect_raw}" | bluetooth_revamped_parse)
+  BLUETOOTH_REVAMPED_LIST=$(printf '%s\n' "${bluetooth_revamped_collect_raw}" | bluetooth_revamped_parse) || return
   BLUETOOTH_REVAMPED_RECORDS=$(bluetooth_revamped_records "${bluetooth_revamped_collect_raw}")
 }
 
 bluetooth_revamped_refresh() {
-  bluetooth_revamped_collect
+  bluetooth_revamped_collect || return
   BLUETOOTH_REVAMPED_STORED=1
   revamped_cache_set device "${BLUETOOTH_REVAMPED_LIST}" || BLUETOOTH_REVAMPED_STORED=0
   [ "${BLUETOOTH_REVAMPED_STORED}" = 1 ] || return 0
@@ -269,20 +277,20 @@ bluetooth_revamped_refresh() {
 }
 
 bluetooth_revamped_low() {
-  bluetooth_revamped_low_value=$(bluetooth_revamped_setting low "${BLUETOOTH_REVAMPED_DEFAULT_LOW}")
+  bluetooth_revamped_low_value=$(bluetooth_revamped_setting low "${BLUETOOTH_REVAMPED_DEFAULT_LOW}") || return
   revamped_cache_is_number "${bluetooth_revamped_low_value}" || bluetooth_revamped_low_value="${BLUETOOTH_REVAMPED_DEFAULT_LOW}"
   printf '%s\n' "${bluetooth_revamped_low_value}"
 }
 
 bluetooth_revamped_alert() {
-  bluetooth_revamped_alert_on=$(bluetooth_revamped_setting notify 0)
+  bluetooth_revamped_alert_on=$(bluetooth_revamped_setting notify 0) || return
   [ "${bluetooth_revamped_alert_on}" = 1 ] || return 0
-  bluetooth_revamped_alert_level=$(bluetooth_revamped_low)
-  bluetooth_revamped_alert_seen=$(revamped_tmux_get @bluetooth_revamped_notified)
+  bluetooth_revamped_alert_level=$(bluetooth_revamped_low) || return
+  bluetooth_revamped_alert_seen=$(revamped_tmux_get @bluetooth_revamped_notified) || return
   bluetooth_revamped_alert_plan=$(printf '%s\n' "${BLUETOOTH_REVAMPED_RECORDS}" | BLUETOOTH_REVAMPED_SEEN="${bluetooth_revamped_alert_seen}" awk -F '\t' -v low="${bluetooth_revamped_alert_level}" '
     BEGIN { split(ENVIRON["BLUETOOTH_REVAMPED_SEEN"], seen_list, "\n"); for (i in seen_list) { seen[seen_list[i]] = 1 } }
     $1 == "connected" && $4 != "" && $4 + 0 < low + 0 { print "keep\t" $5; if (!($5 in seen)) { print "send\t" $5 "\t" $4 } }
-  ')
+  ') || return
   bluetooth_revamped_alert_keep=""
   while IFS='	' read -r bluetooth_revamped_alert_verb bluetooth_revamped_alert_name bluetooth_revamped_alert_pct; do
     case "${bluetooth_revamped_alert_verb}" in
@@ -298,9 +306,9 @@ EOF
 }
 
 bluetooth_revamped_status() {
-  bluetooth_revamped_status_age=$(bluetooth_revamped_interval)
+  bluetooth_revamped_status_age=$(bluetooth_revamped_interval) || return
   revamped_cache_refresh_if_stale device "${bluetooth_revamped_status_age}" bluetooth_revamped_refresh || :
-  bluetooth_revamped_status_list=$(revamped_cache_get device)
+  bluetooth_revamped_status_list=$(revamped_cache_get device) || return
   "bluetooth_revamped_render_$1" "${bluetooth_revamped_status_list}"
 }
 
