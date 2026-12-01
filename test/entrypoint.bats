@@ -16,7 +16,7 @@ teardown() {
 
 settled() {
   local delay
-  for delay in 0.01 0.02 0.05 0.1 0.2 0.5 1 1 2; do
+  for delay in 0.01 0.02 0.05 0.1 0.1 0.2 0.2 0.5 0.5 1 1 1 2 2; do
     "$@" && return 0
     sleep "${delay}"
   done
@@ -204,4 +204,19 @@ placeholder_command() {
   # Assert
   run key_binding M-h
   [[ "${output}" == *"bluetooth-revamped' popup"* ]]
+}
+
+@test "entrypoint - a status line of several lines keeps them and has its placeholder replaced" {
+  # Arrange
+  tmux set-option -g status-right $'a\n#{bluetooth} \\n\nb'
+
+  # Act
+  tmux run-shell "'${ROOT}/bluetooth-revamped.tmux' >'${BATS_TEST_TMPDIR}/apply.out' 2>&1; echo \$? >'${BATS_TEST_TMPDIR}/apply.code'"
+
+  # Assert
+  run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
+  [[ "${output}" == "0" ]]
+  run tmux -u show-option -gqv status-right
+  [[ "${output}" == $'a\n'*$' \\n\nb' ]]
+  [[ "${output}" != *'#{bluetooth}'* ]]
 }

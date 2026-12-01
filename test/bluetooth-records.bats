@@ -83,8 +83,9 @@ source "${BATS_TEST_DIRNAME:-.}/bluetooth_helpers.bash"
   # Assert
   REVAMPED_TEST_UNAME_S="${uname_s}" stored @bluetooth_revamped_details
   [[ "${STORED}" == *$'connected\tAA:BB:CC:00:00:02\tmouse\t50\tMX Master 3S'* ]]
+  [[ "${STORED}" != *$'\n'* ]]
   REVAMPED_TEST_UNAME_S="${uname_s}" stored @bluetooth_revamped_device
-  [[ "${STORED}" == $'AirPods Pro 15%\nMX Master 3S 50%' ]]
+  [[ "${STORED}" == 'revamped-lines:AirPods Pro 15%\nMX Master 3S 50%' ]]
 }
 
 @test "bluetooth - refresh stores nothing more when no tmux server answers" {
@@ -236,4 +237,37 @@ source "${BATS_TEST_DIRNAME:-.}/bluetooth_helpers.bash"
 
   # Assert
   [[ "${output}" == "<A 1%+B 2%>" ]]
+}
+
+@test "bluetooth - what refresh stored on one line reads back as one device per line, its icons included" {
+  # Arrange
+  local uname_s=Darwin
+  option @bluetooth_revamped_icons 1
+  REVAMPED_TEST_UNAME_S="${uname_s}" macos_dump
+  REVAMPED_TEST_UNAME_S="${uname_s}" lib_call bluetooth bluetooth_revamped_refresh
+
+  # Act
+  REVAMPED_TEST_UNAME_S="${uname_s}" lib_call bluetooth bluetooth_revamped_status device
+
+  # Assert
+  [[ "${output}" == $'\363\260\213\213 AirPods Pro 15%, \363\260\215\275 MX Master 3S 50%' ]]
+}
+
+@test "bluetooth - two low batteries are remembered on one line and notified once each" {
+  # Arrange
+  local uname_s=Darwin notify=1 low=60
+  REVAMPED_TEST_UNAME_S="${uname_s}" BLUETOOTH_REVAMPED_NOTIFY="${notify}" BLUETOOTH_REVAMPED_LOW="${low}" stub_command osascript
+  REVAMPED_TEST_UNAME_S="${uname_s}" BLUETOOTH_REVAMPED_NOTIFY="${notify}" BLUETOOTH_REVAMPED_LOW="${low}" macos_dump
+  REVAMPED_TEST_UNAME_S="${uname_s}" BLUETOOTH_REVAMPED_NOTIFY="${notify}" BLUETOOTH_REVAMPED_LOW="${low}" lib_call bluetooth bluetooth_revamped_refresh
+
+  # Act
+  REVAMPED_TEST_UNAME_S="${uname_s}" BLUETOOTH_REVAMPED_NOTIFY="${notify}" BLUETOOTH_REVAMPED_LOW="${low}" lib_call bluetooth bluetooth_revamped_refresh
+
+  # Assert
+  REVAMPED_TEST_UNAME_S="${uname_s}" BLUETOOTH_REVAMPED_NOTIFY="${notify}" BLUETOOTH_REVAMPED_LOW="${low}" run stub_calls osascript
+  local sent
+  sent=$(grep -c 'is at' <<<"${output}")
+  [[ "${sent}" -eq 2 ]]
+  REVAMPED_TEST_UNAME_S="${uname_s}" BLUETOOTH_REVAMPED_NOTIFY="${notify}" BLUETOOTH_REVAMPED_LOW="${low}" stored @bluetooth_revamped_notified
+  [[ "${STORED}" == 'revamped-lines:AirPods Pro\nMX Master 3S' ]]
 }

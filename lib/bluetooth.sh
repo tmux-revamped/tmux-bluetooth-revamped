@@ -159,6 +159,7 @@ bluetooth_revamped_render_read() {
   bluetooth_revamped_render_take || return
   BLUETOOTH_REVAMPED_RENDER_ICONS="${REVAMPED_TMUX_VALUE}"
   bluetooth_revamped_render_take || return
+  revamped_tmux_unword "${REVAMPED_TMUX_VALUE}" || return
   BLUETOOTH_REVAMPED_RENDER_DETAILS="${REVAMPED_TMUX_VALUE}"
   [ -n "${BLUETOOTH_REVAMPED_RENDER_SEPARATOR}" ] || BLUETOOTH_REVAMPED_RENDER_SEPARATOR="${BLUETOOTH_REVAMPED_DEFAULT_SEPARATOR}"
   [ -n "${BLUETOOTH_REVAMPED_RENDER_FORMAT}" ] || BLUETOOTH_REVAMPED_RENDER_FORMAT="${BLUETOOTH_REVAMPED_DEFAULT_FORMAT}"
@@ -270,9 +271,11 @@ bluetooth_revamped_collect() {
 bluetooth_revamped_refresh() {
   bluetooth_revamped_collect || return
   BLUETOOTH_REVAMPED_STORED=1
-  revamped_cache_set device "${BLUETOOTH_REVAMPED_LIST}" || BLUETOOTH_REVAMPED_STORED=0
+  revamped_tmux_word "${BLUETOOTH_REVAMPED_LIST}"
+  revamped_cache_set device "${REVAMPED_TMUX_VALUE}" || BLUETOOTH_REVAMPED_STORED=0
   [ "${BLUETOOTH_REVAMPED_STORED}" = 1 ] || return 0
-  revamped_tmux_set @bluetooth_revamped_details "${BLUETOOTH_REVAMPED_RECORDS}" || :
+  revamped_tmux_word "${BLUETOOTH_REVAMPED_RECORDS}"
+  revamped_tmux_set @bluetooth_revamped_details "${REVAMPED_TMUX_VALUE}" || :
   bluetooth_revamped_alert
 }
 
@@ -287,6 +290,8 @@ bluetooth_revamped_alert() {
   [ "${bluetooth_revamped_alert_on}" = 1 ] || return 0
   bluetooth_revamped_alert_level=$(bluetooth_revamped_low) || return
   bluetooth_revamped_alert_seen=$(revamped_tmux_get @bluetooth_revamped_notified) || return
+  revamped_tmux_unword "${bluetooth_revamped_alert_seen}" || return
+  bluetooth_revamped_alert_seen="${REVAMPED_TMUX_VALUE}"
   bluetooth_revamped_alert_plan=$(printf '%s\n' "${BLUETOOTH_REVAMPED_RECORDS}" | BLUETOOTH_REVAMPED_SEEN="${bluetooth_revamped_alert_seen}" awk -F '\t' -v low="${bluetooth_revamped_alert_level}" '
     BEGIN { split(ENVIRON["BLUETOOTH_REVAMPED_SEEN"], seen_list, "\n"); for (i in seen_list) { seen[seen_list[i]] = 1 } }
     $1 == "connected" && $4 != "" && $4 + 0 < low + 0 { print "keep\t" $5; if (!($5 in seen)) { print "send\t" $5 "\t" $4 } }
@@ -294,22 +299,23 @@ bluetooth_revamped_alert() {
   bluetooth_revamped_alert_keep=""
   while IFS='	' read -r bluetooth_revamped_alert_verb bluetooth_revamped_alert_name bluetooth_revamped_alert_pct; do
     case "${bluetooth_revamped_alert_verb}" in
-    keep) bluetooth_revamped_alert_keep="${bluetooth_revamped_alert_keep}${bluetooth_revamped_alert_name}
-" ;;
+    keep) bluetooth_revamped_alert_keep="${bluetooth_revamped_alert_keep}${bluetooth_revamped_alert_keep:+${REVAMPED_TMUX_NEWLINE}}${bluetooth_revamped_alert_name}" ;;
     send) revamped_notify_send "Bluetooth battery low" "${bluetooth_revamped_alert_name} is at ${bluetooth_revamped_alert_pct}%." ;;
     *) continue ;;
     esac
   done <<EOF
 ${bluetooth_revamped_alert_plan}
 EOF
-  revamped_tmux_set @bluetooth_revamped_notified "${bluetooth_revamped_alert_keep}"
+  revamped_tmux_word "${bluetooth_revamped_alert_keep}"
+  revamped_tmux_set @bluetooth_revamped_notified "${REVAMPED_TMUX_VALUE}"
 }
 
 bluetooth_revamped_status() {
   bluetooth_revamped_status_age=$(bluetooth_revamped_interval) || return
   revamped_cache_refresh_if_stale device "${bluetooth_revamped_status_age}" bluetooth_revamped_refresh || :
   bluetooth_revamped_status_list=$(revamped_cache_get device) || return
-  "bluetooth_revamped_render_$1" "${bluetooth_revamped_status_list}"
+  revamped_tmux_unword "${bluetooth_revamped_status_list}" || return
+  "bluetooth_revamped_render_$1" "${REVAMPED_TMUX_VALUE}"
 }
 
 bluetooth_revamped_json() {
