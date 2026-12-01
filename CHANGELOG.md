@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.2](https://github.com/tmux-revamped/tmux-bluetooth-revamped/compare/v2.2.1...v2.2.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* store the device cache on one line ([428220e](https://github.com/tmux-revamped/tmux-bluetooth-revamped/commit/428220e4f38722113307621cffa8c4873780a18b))
+
 ## [2.2.1](https://github.com/tmux-revamped/tmux-bluetooth-revamped/compare/v2.2.0...v2.2.1) (2026-11-29)
 
 
