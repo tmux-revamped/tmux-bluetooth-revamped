@@ -40,7 +40,8 @@ bluetooth_revamped_bind() {
 }
 
 bluetooth_revamped_binding() {
-  tmux list-keys -T prefix 2>/dev/null | awk -v key="$1" '{ for (i = 1; i < NF; i++) { if ($i == "-T") { if ($(i + 2) == key) { print } break } } }'
+  bluetooth_revamped_binding_keys=$(tmux list-keys -T prefix 2>/dev/null) || bluetooth_revamped_binding_keys=""
+  printf '%s' "${bluetooth_revamped_binding_keys}" | awk -v key="$1" '{ for (i = 1; i < NF; i++) { if ($i == "-T") { if ($(i + 2) == key) { print } break } } }'
 }
 
 if [ "${bluetooth_revamped_key}" != none ]; then

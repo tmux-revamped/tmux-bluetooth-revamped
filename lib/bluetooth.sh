@@ -41,7 +41,8 @@ bluetooth_revamped_parse() {
 }
 
 bluetooth_revamped_read() {
-  bluetooth_revamped_raw | bluetooth_revamped_parse
+  bluetooth_revamped_read_raw=$(bluetooth_revamped_raw) || bluetooth_revamped_read_raw=""
+  printf '%s\n' "${bluetooth_revamped_read_raw}" | bluetooth_revamped_parse
 }
 
 bluetooth_revamped_records_macos() {

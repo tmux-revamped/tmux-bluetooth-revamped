@@ -8,7 +8,8 @@ case "${bluetooth_revamped_self}" in
 *) bluetooth_revamped_self="$(command -v -- "${bluetooth_revamped_self}")" || exit ;;
 esac
 bluetooth_revamped_lib="$(cd "${bluetooth_revamped_self%/*}/../lib" && pwd)" || exit 1
-for bluetooth_revamped_inherited in $(env | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(BLUETOOTH_REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p'); do
+bluetooth_revamped_env=$(env) || exit 1
+for bluetooth_revamped_inherited in $(printf '%s\n' "${bluetooth_revamped_env}" | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(BLUETOOTH_REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p'); do
   case "${bluetooth_revamped_inherited}" in
   REVAMPED_TEST_* | BLUETOOTH_REVAMPED_THEME | BLUETOOTH_REVAMPED_ACCENT | BLUETOOTH_REVAMPED_INTERVAL | BLUETOOTH_REVAMPED_FORMAT | BLUETOOTH_REVAMPED_SEPARATOR | BLUETOOTH_REVAMPED_ICON | BLUETOOTH_REVAMPED_ICONS | BLUETOOTH_REVAMPED_NOTIFY | BLUETOOTH_REVAMPED_LOW | BLUETOOTH_REVAMPED_POPUP_KEY) continue ;;
   *) unset "${bluetooth_revamped_inherited}" ;;
@@ -72,7 +73,8 @@ bluetooth_revamped_pick() {
 
 bluetooth_revamped_table() {
   if revamped_ui_out; then
-    printf 'Device\tState\tBattery\tType\n%s\n' "${BLUETOOTH_REVAMPED_RECORDS}" | awk -F '\t' 'NR == 1 { print; next } NF >= 5 { state = ($1 == "connected") ? "@ok:connected" : "paired"; print $5 "\t" state "\t" ($4 == "" ? "-" : $4 "%") "\t" $3 }' | revamped_ui_table || return
+    bluetooth_revamped_table_rows=$(printf 'Device\tState\tBattery\tType\n%s\n' "${BLUETOOTH_REVAMPED_RECORDS}" | awk -F '\t' 'NR == 1 { print; next } NF >= 5 { state = ($1 == "connected") ? "@ok:connected" : "paired"; print $5 "\t" state "\t" ($4 == "" ? "-" : $4 "%") "\t" $3 }') || return
+    printf '%s\n' "${bluetooth_revamped_table_rows}" | revamped_ui_table || return
     return 0
   fi
   printf '%s\n' "${BLUETOOTH_REVAMPED_RECORDS}" | awk -F '\t' 'NF >= 5 { printf "%-24s %-10s %-8s %s\n", $5, $1, ($4 == "" ? "-" : $4 "%"), $3 }'
