@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-bluetooth-revamped</h1>
 
-# tmux-bluetooth-revamped
+<div align="center">
 
 <strong>接続中のすべてのBluetooth機器とその電池残量をtmuxのステータスバーに表示し、描画を止めません。</strong>
 
@@ -39,7 +39,7 @@ MX Master 3S 50%
 ### 前提条件
 
 | ツール | バージョン | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2以降 | ファミリーの全メンバーが対応する最低バージョン |
 | `system_profiler` | 標準搭載 | macOSの機器一覧。IntelとApple Silicon |
 | `upower` | 任意 | Linuxの機器一覧。x86_64とarm64 |
@@ -79,17 +79,17 @@ run-shell ~/.tmux/plugins/tmux-bluetooth-revamped/bluetooth-revamped.tmux
 ## 使い方
 
 | プレースホルダー | 出力 |
-|:------------|:-------|
+| :------------ | :------- |
 | `#{bluetooth}` | 接続中のすべての機器と電池残量。`AirPods Pro 85%, MX Master 3S 50%`など |
 | `#{bluetooth_icon}` | 機器の接続中は`@bluetooth_revamped_icon`、それ以外は空 |
 | `#{bluetooth_count}` | 接続中の機器の数。`2`など |
 | `#{bluetooth_min}` | 電池残量がいちばん少ない機器。`MX Master 3S 50%`など。どの機器も残量を報告しないときは空 |
 
 | tmuxオプション | 既定値 | 意味 |
-|:------------|:--------|:--------|
+| :------------ | :-------- | :-------- |
 | `@bluetooth_revamped_interval` | `30` | 読み取り結果が新しいとみなされる秒数。数値でない値は`30`になります |
 | `@bluetooth_revamped_format` | `%s` | `#{bluetooth}`のprintf形式 |
-| `@bluetooth_revamped_separator` | `, ` | `#{bluetooth}`で機器の間に入る文字列 |
+| `@bluetooth_revamped_separator` | `,` | `#{bluetooth}`で機器の間に入る文字列 |
 | `@bluetooth_revamped_icon` | `BT` | `#{bluetooth_icon}`の文字列 |
 | `@bluetooth_revamped_icons` | `0` | `1`で`#{bluetooth}`の各機器の前に種類を表すNerd Fontのグリフを置きます |
 | `@bluetooth_revamped_notify` | `0` | `1`で、接続中の機器の電池残量が低い水準を下回るとデスクトップ通知を送ります |
@@ -102,7 +102,7 @@ set -g @bluetooth_revamped_format '[%s]'
 ```
 
 | コマンド | 動作 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `bluetooth-revamped status NAME` | プレースホルダーを1つ表示します。`device`、`icon`、`count`、`min`のいずれか。プレースホルダーはこれを呼びます |
 | `bluetooth-revamped list` | 機器をいま読み取り、1行に1台ずつ表示します。`--json`で1つのオブジェクトを出力します |
 | `bluetooth-revamped refresh` | ステータスラインのために機器をいま読み取ります |
@@ -192,12 +192,12 @@ macOSは`system_profiler SPBluetoothDataType`を読み、`blueutil`で操作し�
 プラグインはPOSIX `sh`です。CIは下の各行ですべてのテストを実行します。
 
 | シェル | 状態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOSの`/bin/sh` | 対応 |
 | `bash` 3.2と5.x、システムの`zsh`とHomebrewの`zsh` | 対応 |
 
 | システム | 状態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple SiliconとIntelのTahoe。付属のツール、HomebrewのGNUツール、Homebrewのuutilsで確認 |
 | Linux | x86_64とarm64のUbuntu 26.04。GNU coreutils、uutils、BusyBoxで確認 |
 | FreeBSD、OpenBSD、NetBSD | CIの対象外。プレースホルダーは空になり、`doctor`が読み取り元がないことを示します |
@@ -205,7 +205,7 @@ macOSは`system_profiler SPBluetoothDataType`を読み、`blueutil`で操作し�
 ## 開発
 
 | コマンド | 実行内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | すべてのスクリプトにshfmt `-i 2`をかけます |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint、actionlintを、指摘ゼロで通します |
 | `make test` | システムの`sh`でbatsのテスト |
@@ -232,7 +232,7 @@ macOS では、`brew bundle` を実行すると、これらのターゲットが
 あるメンバーで見つかった不具合は、修正完了とする前に全メンバーで同じ不具合を探します。
 
 | メンバー | 機能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | tmuxの設定を編集して保存するだけで、キーもコマンドも使わずに自動で再読み込みされます |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | tmuxのステータスバーに電池の状態を表示し、ステータスの描画を一切止めません |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | **このプラグイン**、接続中のすべてのBluetooth機器とその電池残量をtmuxのステータスバーに表示し、描画を止めません |

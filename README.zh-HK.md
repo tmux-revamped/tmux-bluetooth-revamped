@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-bluetooth-revamped</h1>
 
-# tmux-bluetooth-revamped
+<div align="center">
 
 <strong>在 tmux 狀態列顯示每部已連接的藍牙裝置及其電量，不阻塞繪製。</strong>
 
@@ -39,7 +39,7 @@ MX Master 3S 50%
 ### 前提條件
 
 | 工具 | 版本 | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 或以上 | 所有成員都支援的系列下限 |
 | `system_profiler` | 系統內建 | macOS 上的裝置清單，Intel 和 Apple Silicon |
 | `upower` | 任何 | Linux 上的裝置清單，x86_64 和 arm64 |
@@ -79,17 +79,17 @@ run-shell ~/.tmux/plugins/tmux-bluetooth-revamped/bluetooth-revamped.tmux
 ## 用法
 
 | 佔位符 | 輸出 |
-|:------------|:-------|
+| :------------ | :------- |
 | `#{bluetooth}` | 每部已連接的裝置及其電量，例如 `AirPods Pro 85%, MX Master 3S 50%` |
 | `#{bluetooth_icon}` | 有裝置連接時為 `@bluetooth_revamped_icon`，否則為空 |
 | `#{bluetooth_count}` | 已連接裝置的數目，例如 `2` |
 | `#{bluetooth_min}` | 電量最低的裝置，例如 `MX Master 3S 50%`；沒有裝置報告電量時為空 |
 
 | tmux 選項 | 預設值 | 意思 |
-|:------------|:--------|:--------|
+| :------------ | :-------- | :-------- |
 | `@bluetooth_revamped_interval` | `30` | 讀數保持有效的秒數；不是數字的值當作 `30` |
 | `@bluetooth_revamped_format` | `%s` | `#{bluetooth}` 的 printf 格式 |
-| `@bluetooth_revamped_separator` | `, ` | `#{bluetooth}` 中裝置之間的文字 |
+| `@bluetooth_revamped_separator` | `,` | `#{bluetooth}` 中裝置之間的文字 |
 | `@bluetooth_revamped_icon` | `BT` | `#{bluetooth_icon}` 的文字 |
 | `@bluetooth_revamped_icons` | `0` | `1` 在 `#{bluetooth}` 中每部裝置前加上表示其類型的 Nerd Font 字形 |
 | `@bluetooth_revamped_notify` | `0` | `1` 在已連接裝置的電量低於低電量水平時發出桌面通知 |
@@ -102,7 +102,7 @@ set -g @bluetooth_revamped_format '[%s]'
 ```
 
 | 指令 | 作用 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `bluetooth-revamped status NAME` | 列出一個佔位符：`device`、`icon`、`count` 或 `min`。佔位符呼叫的就是它 |
 | `bluetooth-revamped list` | 立即讀取裝置，每行一部；`--json` 輸出一個物件 |
 | `bluetooth-revamped refresh` | 立即為狀態列讀取裝置 |
@@ -192,12 +192,12 @@ macOS 讀取 `system_profiler SPBluetoothDataType`，並透過 `blueutil` 操作
 插件是 POSIX `sh`。CI 在下列每一行上執行全部測試。
 
 | Shell | 狀態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS 上的 `/bin/sh` | 支援 |
 | `bash` 3.2 和 5.x、系統內建的 `zsh` 和 Homebrew 的 `zsh` | 支援 |
 
 | 系統 | 狀態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon 和 Intel 上的 Tahoe，使用內建的工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 | FreeBSD、OpenBSD、NetBSD | 不在 CI 涵蓋範圍內；佔位符為空，`doctor` 說明沒有讀取來源 |
@@ -205,7 +205,7 @@ macOS 讀取 `system_profiler SPBluetoothDataType`，並透過 `blueutil` 操作
 ## 開發
 
 | 指令 | 執行內容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | 對每個腳本執行 shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint 和 actionlint，零警告 |
 | `make test` | 在系統 `sh` 下執行 bats 測試 |
@@ -232,7 +232,7 @@ macOS 讀取 `system_profiler SPBluetoothDataType`，並透過 `blueutil` 操作
 在一個成員中發現的缺陷，要在全部成員中排查後才算修正完成。
 
 | 成員 | 功能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | 編輯並儲存 tmux 設定後，它會自動重新載入，毋須按鍵，也毋須指令 |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | 在 tmux 狀態列顯示電池狀態，從不阻塞狀態列繪製 |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | **本插件**，在 tmux 狀態列顯示每部已連接的藍牙裝置及其電量，不阻塞繪製 |

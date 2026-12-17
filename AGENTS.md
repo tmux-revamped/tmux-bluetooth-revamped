@@ -7,7 +7,7 @@ Guidance for anyone, human or agent, changing tmux-bluetooth-revamped. What it i
 ## Layout
 
 | Path | Holds |
-|:-----|:------|
+| :----- | :------ |
 | [`bluetooth-revamped.tmux`](bluetooth-revamped.tmux) | The entry point TPM runs: it turns each placeholder into a `bluetooth-revamped status` call and binds the popup key |
 | [`bin/bluetooth-revamped`](bin/bluetooth-revamped) | The command: `status`, `list`, `refresh`, `connect`, `disconnect`, `power`, `popup`, `doctor`, `version`, `help` and the menu. `status` and `refresh` run without loading the interface modules, so a status refresh stays cheap |
 | [`lib/bluetooth.sh`](lib/bluetooth.sh) | Reading, parsing and rendering the devices, the device records, the icons, the low battery alert, the settings and the JSON form |

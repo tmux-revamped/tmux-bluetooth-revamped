@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-bluetooth-revamped</h1>
 
-# tmux-bluetooth-revamped
+<div align="center">
 
 <strong>Every connected Bluetooth device and its battery in your tmux status bar, without blocking the render.</strong>
 
@@ -39,7 +39,7 @@ The status line reads a reading stored in a tmux option, and the device query ru
 ### Prerequisites
 
 | Tool | Version | Used for |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 or later | the family floor every member supports |
 | `system_profiler` | built in | the device list on macOS, Intel and Apple Silicon |
 | `upower` | any | the device list on Linux, x86_64 and arm64 |
@@ -79,17 +79,17 @@ run-shell ~/.tmux/plugins/tmux-bluetooth-revamped/bluetooth-revamped.tmux
 ## Usage
 
 | Placeholder | Output |
-|:------------|:-------|
+| :------------ | :------- |
 | `#{bluetooth}` | Every connected device and its battery, such as `AirPods Pro 85%, MX Master 3S 50%` |
 | `#{bluetooth_icon}` | `@bluetooth_revamped_icon` while a device is connected, empty otherwise |
 | `#{bluetooth_count}` | The number of connected devices, such as `2` |
 | `#{bluetooth_min}` | The device with the lowest battery, such as `MX Master 3S 50%`, empty when none reports a level |
 
 | tmux option | Default | Meaning |
-|:------------|:--------|:--------|
+| :------------ | :-------- | :-------- |
 | `@bluetooth_revamped_interval` | `30` | Seconds a reading stays fresh; a value that is not a number means `30` |
 | `@bluetooth_revamped_format` | `%s` | printf format for `#{bluetooth}` |
-| `@bluetooth_revamped_separator` | `, ` | Text between devices in `#{bluetooth}` |
+| `@bluetooth_revamped_separator` | `,` | Text between devices in `#{bluetooth}` |
 | `@bluetooth_revamped_icon` | `BT` | Text for `#{bluetooth_icon}` |
 | `@bluetooth_revamped_icons` | `0` | `1` puts a Nerd Font glyph for each device's type before it in `#{bluetooth}` |
 | `@bluetooth_revamped_notify` | `0` | `1` sends a desktop notification when a connected device's battery drops below the low level |
@@ -102,7 +102,7 @@ set -g @bluetooth_revamped_format '[%s]'
 ```
 
 | Command | What it does |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `bluetooth-revamped status NAME` | Prints one placeholder: `device`, `icon`, `count` or `min`. The placeholders call this |
 | `bluetooth-revamped list` | Reads the devices now and prints one per line; `--json` prints one object |
 | `bluetooth-revamped refresh` | Reads the devices now for the status line |
@@ -192,12 +192,12 @@ macOS reads `system_profiler SPBluetoothDataType` and acts through `blueutil`. L
 The plugin is POSIX `sh`. CI runs every suite on each row below.
 
 | Shell | Status |
-|:------|:-------|
+| :------ | :------- |
 | `dash`, `/bin/sh` on macOS | Supported |
 | `bash` 3.2 and 5.x, the system's `zsh` and Homebrew's | Supported |
 
 | System | Status |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Tahoe on Apple Silicon and Intel, with the tools it ships, Homebrew's GNU tools and Homebrew's uutils |
 | Linux | Ubuntu 26.04 on x86_64 and arm64, with GNU coreutils, uutils and BusyBox |
 | FreeBSD, OpenBSD, NetBSD | Not covered by CI; the placeholders stay empty and `doctor` says no reader exists |
@@ -205,7 +205,7 @@ The plugin is POSIX `sh`. CI runs every suite on each row below.
 ## Development
 
 | Command | What it runs |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | shfmt `-i 2` on every script |
 | `make lint` | shfmt, ShellCheck, mandoc, yamllint and actionlint, at zero findings |
 | `make test` | The bats suites under the system `sh` |
@@ -232,7 +232,7 @@ This plugin is one member of the tmux-revamped family. Every member carries the 
 A defect found in one member is hunted across all of them before the fix is called done.
 
 | Member | What it does |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | Edit your tmux config, save, and watch it reload itself, no key, no command |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | Battery status for your tmux status bar, without ever blocking the status render |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | **this plugin**, Every connected Bluetooth device and its battery in your tmux status bar, without blocking the render |
