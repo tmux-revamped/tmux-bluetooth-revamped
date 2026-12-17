@@ -116,3 +116,40 @@ bluetooth_revamped_switch() {
   fi
   bluetoothctl power "$1" >/dev/null 2>&1
 }
+
+bluetooth_revamped_tier() {
+  bluetooth_revamped_tier_value=$(bluetooth_revamped_setting "$1" "$2") || return
+  [ -n "${bluetooth_revamped_tier_value}" ] || bluetooth_revamped_tier_value="$2"
+  printf '%s\n' "${bluetooth_revamped_tier_value}"
+}
+
+bluetooth_revamped_apply_status() {
+  bluetooth_revamped_apply_medium=$(bluetooth_revamped_tier medium "${BLUETOOTH_REVAMPED_DEFAULT_MEDIUM}") || return
+  bluetooth_revamped_apply_compact=$(bluetooth_revamped_tier compact "${BLUETOOTH_REVAMPED_DEFAULT_COMPACT}") || return
+  bluetooth_revamped_apply_breakpoints=$(revamped_tmux_get @revamped_breakpoints) || return
+  revamped_publish_breakpoints "${bluetooth_revamped_apply_breakpoints}"
+  bluetooth_revamped_apply_quoted=$(printf '%s\n' "${REVAMPED_LIB%/*}/bin/bluetooth-revamped" | sed -e "s/'/'\\\\''/g" -e 's/#/##/g') || return
+  for bluetooth_revamped_apply_option in status-left status-right; do
+    bluetooth_revamped_apply_current=$(revamped_tmux_get "${bluetooth_revamped_apply_option}") || return
+    bluetooth_revamped_apply_new=$(revamped_publish_placeholders "${bluetooth_revamped_apply_current}" '#{' "${BLUETOOTH_REVAMPED_PLACEHOLDERS}" "#('${bluetooth_revamped_apply_quoted}' status " ')' "${bluetooth_revamped_apply_medium}" "${bluetooth_revamped_apply_compact}") || return
+    revamped_tmux_set "${bluetooth_revamped_apply_option}" "${bluetooth_revamped_apply_new}" || return
+  done
+}
+
+bluetooth_revamped_apply_bind() {
+  bluetooth_revamped_apply_key=$(bluetooth_revamped_popup_key) || return
+  [ -n "${bluetooth_revamped_apply_key}" ] || bluetooth_revamped_apply_key="${BLUETOOTH_REVAMPED_DEFAULT_POPUP_KEY}"
+  [ "${bluetooth_revamped_apply_key}" != none ] || return 0
+  bluetooth_revamped_apply_bound=$(bluetooth_revamped_binding "${bluetooth_revamped_apply_key}") || return
+  case "${bluetooth_revamped_apply_bound}" in
+  "" | *bluetooth-revamped*) ;;
+  *) return 0 ;;
+  esac
+  bluetooth_revamped_apply_tool=$(printf '%s\n' "${REVAMPED_LIB%/*}/bin/bluetooth-revamped" | sed -e "s/'/'\\\\''/g" -e "s/#/'\"\$(printf '%b' '\\\\0043')\"'/g") || return
+  tmux bind-key -T prefix "${bluetooth_revamped_apply_key}" display-popup -E -w 80% -h 80% "'${bluetooth_revamped_apply_tool}' popup"
+}
+
+bluetooth_revamped_apply() {
+  bluetooth_revamped_apply_status || return
+  bluetooth_revamped_apply_bind
+}

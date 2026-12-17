@@ -15,6 +15,10 @@ bluetooth-revamped \- connected Bluetooth devices and their battery in tmux
 .B bluetooth-revamped refresh
 .br
 .B bluetooth-revamped
+.RI [ options ]
+.B apply
+.br
+.B bluetooth-revamped
 .RB { connect | disconnect }
 .I device
 .br
@@ -80,6 +84,13 @@ for the device with the lowest battery.
 .B list
 Read the devices now, store the reading and print one device per line.
 .TP
+.B apply
+Replace the placeholders in
+.B status\-left
+and
+.B status\-right
+and bind the popup key. The entry point runs it.
+.TP
 .B refresh
 Read the devices now and store the reading for the status line.
 .TP
@@ -139,6 +150,16 @@ The prefix key for the popup, or
 for no key. The default is
 .BR M\-h .
 .TP
+.BI \-\-medium " names"
+The placeholders, named as
+.B status
+takes them and separated by spaces, that a client between the two breakpoints
+shows. The default is icon count min.
+.TP
+.BI \-\-compact " names"
+The placeholders a client narrower than the lower breakpoint shows, in the same
+form. The default is icon count.
+.TP
 .B \-\-json
 .B list
 prints one JSON object.
@@ -164,7 +185,7 @@ and
 ends the options.
 .SH ENVIRONMENT
 .TP
-.BR BLUETOOTH_REVAMPED_INTERVAL ", " BLUETOOTH_REVAMPED_FORMAT ", " BLUETOOTH_REVAMPED_SEPARATOR ", " BLUETOOTH_REVAMPED_ICON ", " BLUETOOTH_REVAMPED_ICONS ", " BLUETOOTH_REVAMPED_NOTIFY ", " BLUETOOTH_REVAMPED_LOW ", " BLUETOOTH_REVAMPED_POPUP_KEY
+.BR BLUETOOTH_REVAMPED_INTERVAL ", " BLUETOOTH_REVAMPED_FORMAT ", " BLUETOOTH_REVAMPED_SEPARATOR ", " BLUETOOTH_REVAMPED_ICON ", " BLUETOOTH_REVAMPED_ICONS ", " BLUETOOTH_REVAMPED_NOTIFY ", " BLUETOOTH_REVAMPED_LOW ", " BLUETOOTH_REVAMPED_POPUP_KEY ", " BLUETOOTH_REVAMPED_MEDIUM ", " BLUETOOTH_REVAMPED_COMPACT
 The same as the option of the same name. An option wins over the environment,
 and the environment over the tmux option.
 .TP
@@ -228,6 +249,15 @@ The prefix key for the popup, or
 .BR none .
 The default is
 .BR M\-h .
+.TP
+.B @bluetooth_revamped_medium
+The placeholders, named as status names them and separated by spaces, that a client between the two breakpoints shows; all keeps every one and off none. The default is icon count min.
+.TP
+.B @bluetooth_revamped_compact
+The placeholders a client narrower than the lower breakpoint shows, in the same form. The default is icon count.
+.TP
+.B @revamped_breakpoints
+The two rising widths in columns, shared by the family, at which a client switches from the compact to the medium and from the medium to the full form. off shows every placeholder at any width, and any other value keeps the default, 120 200.
 .TP
 .B @revamped_theme
 The theme of every tmux-revamped tool, when nothing else sets one. The default

@@ -95,6 +95,9 @@ run-shell ~/.tmux/plugins/tmux-bluetooth-revamped/bluetooth-revamped.tmux
 | `@bluetooth_revamped_notify` | `0` | `1` 在已连接设备的电量低于低电量水平时发送桌面通知 |
 | `@bluetooth_revamped_low` | `20` | 低电量水平，单位为百分比 |
 | `@bluetooth_revamped_popup_key` | `M-h` | 打开设备弹窗的 prefix 按键，或 `none` |
+| `@bluetooth_revamped_medium` | `icon count min` | 宽度在两个断点之间的客户端显示的占位符，或 `all`、`off` |
+| `@bluetooth_revamped_compact` | `icon count` | 比较小的断点更窄的客户端显示的占位符，或 `all`、`off` |
+| `@revamped_breakpoints` | `120 200` | 选择完整、中等和紧凑形式的两个宽度（列数），整个家族共用；`off` 保持完整形式 |
 
 ```tmux
 set -g @bluetooth_revamped_separator ' / '
@@ -103,6 +106,7 @@ set -g @bluetooth_revamped_format '[%s]'
 
 | 命令 | 作用 |
 | :-------- | :------------- |
+| `bluetooth-revamped apply` | 填入 `status-left` 和 `status-right` 中的占位符，并绑定弹窗按键；插件加载时会运行它 |
 | `bluetooth-revamped status NAME` | 打印一个占位符：`device`、`icon`、`count` 或 `min`。占位符调用的就是它 |
 | `bluetooth-revamped list` | 立即读取设备，每行一个；`--json` 输出一个对象 |
 | `bluetooth-revamped refresh` | 立即为状态栏读取设备 |
@@ -125,6 +129,15 @@ $ bluetooth-revamped list --json
 `prefix M-h` 打开设备弹窗。`@bluetooth_revamped_popup_key` 可以把它移到别的按键，`none` 则不绑定；在插件加载之前你自己绑定的按键会保留，`doctor` 会说明这一点。
 
 电量低时只通知一次，电量回升到低电量水平以上之后再次下降才会再通知。在 `@bluetooth_revamped_notify` 设为 `1` 之前通知是关闭的，同样的状态始终显示在 `#{bluetooth_min}` 中。
+
+### 状态栏宽度
+
+较窄的客户端只保留表示主要数值的占位符，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@bluetooth_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@bluetooth_revamped_compact` 列出的占位符。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。名称是 `status` 接受的名称，例如 `#{bluetooth}` 对应 `device`。这三个只是 tmux 选项，没有命令选项或环境变量。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @bluetooth_revamped_compact 'count'
+```
 
 ## 工作原理
 

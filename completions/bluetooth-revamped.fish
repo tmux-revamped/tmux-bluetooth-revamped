@@ -1,5 +1,6 @@
 complete -c bluetooth-revamped -f
 complete -c bluetooth-revamped -n __fish_use_subcommand -a status -d 'print one placeholder'
+complete -c bluetooth-revamped -n __fish_use_subcommand -a apply -d 'fill the placeholders and bind the popup key'
 complete -c bluetooth-revamped -n __fish_use_subcommand -a list -d 'read the devices now, one per line'
 complete -c bluetooth-revamped -n __fish_use_subcommand -a refresh -d 'read the devices now for the status line'
 complete -c bluetooth-revamped -n __fish_use_subcommand -a connect -d 'connect a paired device'
@@ -19,5 +20,7 @@ complete -c bluetooth-revamped -l icons -x -a '0 1' -d 'a glyph for each device 
 complete -c bluetooth-revamped -l notify -x -a '0 1' -d 'notify when a battery runs low'
 complete -c bluetooth-revamped -l low -x -d 'the low battery level in percent'
 complete -c bluetooth-revamped -l popup-key -x -d 'the prefix key for the popup'
+complete -c bluetooth-revamped -l medium -x -d 'placeholders shown at a medium width'
+complete -c bluetooth-revamped -l compact -x -d 'placeholders shown at a compact width'
 complete -c bluetooth-revamped -l json -d 'list prints one JSON object'
 complete -c bluetooth-revamped -l theme -x -a 'kodougu catppuccin-mocha catppuccin-latte dracula nord gruvbox tokyo-night mono' -d 'colours of the terminal interface'

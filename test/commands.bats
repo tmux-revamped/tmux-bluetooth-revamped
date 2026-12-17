@@ -94,6 +94,48 @@ source "${BATS_TEST_DIRNAME:-.}/commands_helpers.bash"
   [[ "${output}" == "env" ]]
 }
 
+apply_tool_call() {
+  local root
+  root="$(cd "${REVAMPED_TESTS_DIR}/.." && pwd)"
+  printf "#('%s/bin/bluetooth-revamped' status %s)" "${root}" "$1"
+}
+
+@test "commands - apply --compact overrides the compact tmux option" {
+  # Arrange
+  tmux set-option -g status-right '#{bluetooth_count}#{bluetooth_min}'
+  tmux set-option -g @bluetooth_revamped_compact icon
+  local count min
+  count="$(apply_tool_call count)"
+  min="$(apply_tool_call min)"
+
+  # Act
+  tool --compact count apply
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  local value
+  value="$(tmux show-option -gqv status-right)"
+  [[ "${value}" == "${count}#{?#{e|>=:#{client_width},200},${min},#{?#{e|>=:#{client_width},120},${min},}}" ]]
+}
+
+@test "commands - BLUETOOTH_REVAMPED_COMPACT overrides the compact tmux option" {
+  # Arrange
+  tmux set-option -g status-right '#{bluetooth_count}#{bluetooth_min}'
+  tmux set-option -g @bluetooth_revamped_compact icon
+  local count min
+  count="$(apply_tool_call count)"
+  min="$(apply_tool_call min)"
+
+  # Act
+  BLUETOOTH_REVAMPED_COMPACT=count tool apply
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  local value
+  value="$(tmux show-option -gqv status-right)"
+  [[ "${value}" == "${count}#{?#{e|>=:#{client_width},200},${min},#{?#{e|>=:#{client_width},120},${min},}}" ]]
+}
+
 @test "commands - -- ends the options" {
   # Arrange
   local name=device

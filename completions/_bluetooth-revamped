@@ -4,6 +4,7 @@ _bluetooth_revamped() {
   local -a commands
   commands=(
     'status:print one placeholder'
+    'apply:fill the placeholders and bind the popup key'
     'list:read the devices now, one per line'
     'refresh:read the devices now for the status line'
     'connect:connect a paired device'
@@ -24,6 +25,8 @@ _bluetooth_revamped() {
     '--notify[notify when a battery runs low]:switch:(0 1)' \
     '--low[the low battery level in percent]:percent:' \
     '--popup-key[the prefix key for the popup]:key:' \
+    '--medium[placeholders shown at a medium width]:names:' \
+    '--compact[placeholders shown at a compact width]:names:' \
     '--json[list prints one JSON object]' \
     '--theme[colours of the terminal interface]:theme:(kodougu catppuccin-mocha catppuccin-latte dracula nord gruvbox tokyo-night mono)' \
     '1:command:->command' \

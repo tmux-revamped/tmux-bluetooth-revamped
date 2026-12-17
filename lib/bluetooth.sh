@@ -130,6 +130,8 @@ bluetooth_revamped_setting() {
   icon) bluetooth_revamped_setting_given="${BLUETOOTH_REVAMPED_ICON+1}" bluetooth_revamped_setting_value="${BLUETOOTH_REVAMPED_ICON-}" ;;
   notify) bluetooth_revamped_setting_given="${BLUETOOTH_REVAMPED_NOTIFY+1}" bluetooth_revamped_setting_value="${BLUETOOTH_REVAMPED_NOTIFY-}" ;;
   low) bluetooth_revamped_setting_given="${BLUETOOTH_REVAMPED_LOW+1}" bluetooth_revamped_setting_value="${BLUETOOTH_REVAMPED_LOW-}" ;;
+  medium) bluetooth_revamped_setting_given="${BLUETOOTH_REVAMPED_MEDIUM+1}" bluetooth_revamped_setting_value="${BLUETOOTH_REVAMPED_MEDIUM-}" ;;
+  compact) bluetooth_revamped_setting_given="${BLUETOOTH_REVAMPED_COMPACT+1}" bluetooth_revamped_setting_value="${BLUETOOTH_REVAMPED_COMPACT-}" ;;
   *) bluetooth_revamped_setting_given="${BLUETOOTH_REVAMPED_POPUP_KEY+1}" bluetooth_revamped_setting_value="${BLUETOOTH_REVAMPED_POPUP_KEY-}" ;;
   esac
   if [ -n "${bluetooth_revamped_setting_given}" ]; then

@@ -95,6 +95,9 @@ run-shell ~/.tmux/plugins/tmux-bluetooth-revamped/bluetooth-revamped.tmux
 | `@bluetooth_revamped_notify` | `0` | `1` sends a desktop notification when a connected device's battery drops below the low level |
 | `@bluetooth_revamped_low` | `20` | The low battery level in percent |
 | `@bluetooth_revamped_popup_key` | `M-h` | The prefix key for the device popup, or `none` |
+| `@bluetooth_revamped_medium` | `icon count min` | Placeholders a client between the two breakpoints shows, `all` or `off` |
+| `@bluetooth_revamped_compact` | `icon count` | Placeholders a client below the lower breakpoint shows, `all` or `off` |
+| `@revamped_breakpoints` | `120 200` | The two widths in columns, shared by the family, that pick the full, medium and compact forms; `off` keeps the full form |
 
 ```tmux
 set -g @bluetooth_revamped_separator ' / '
@@ -103,6 +106,7 @@ set -g @bluetooth_revamped_format '[%s]'
 
 | Command | What it does |
 | :-------- | :------------- |
+| `bluetooth-revamped apply` | Fills the placeholders in `status-left` and `status-right` and binds the popup key; the plugin runs it when it loads |
 | `bluetooth-revamped status NAME` | Prints one placeholder: `device`, `icon`, `count` or `min`. The placeholders call this |
 | `bluetooth-revamped list` | Reads the devices now and prints one per line; `--json` prints one object |
 | `bluetooth-revamped refresh` | Reads the devices now for the status line |
@@ -125,6 +129,15 @@ $ bluetooth-revamped list --json
 `prefix M-h` opens the device popup. `@bluetooth_revamped_popup_key` moves it to another key, and `none` binds nothing; a key you bound before the plugin loads stays yours, and `doctor` says so.
 
 A low battery notifies once, and again only after the battery rose above the low level. Notifications are off until `@bluetooth_revamped_notify` is `1`, and the same state always shows in `#{bluetooth_min}`.
+
+### Status width
+
+A narrow client keeps only the placeholders that carry the main figure, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@bluetooth_revamped_medium` names; below the lower one, only those `@bluetooth_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width. The names are the ones `status` takes, such as `device` for `#{bluetooth}`. These three are tmux options only, with no command option or environment variable.
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @bluetooth_revamped_compact 'count'
+```
 
 ## How it works
 

@@ -95,6 +95,9 @@ run-shell ~/.tmux/plugins/tmux-bluetooth-revamped/bluetooth-revamped.tmux
 | `@bluetooth_revamped_notify` | `0` | `1` 在已連接裝置的電量低於低電量水平時發出桌面通知 |
 | `@bluetooth_revamped_low` | `20` | 低電量水平，以百分比計 |
 | `@bluetooth_revamped_popup_key` | `M-h` | 開啟裝置彈出視窗的 prefix 按鍵，或 `none` |
+| `@bluetooth_revamped_medium` | `icon count min` | 寬度在兩個斷點之間的用戶端顯示的佔位符，或 `all`、`off` |
+| `@bluetooth_revamped_compact` | `icon count` | 比較小的斷點更窄的用戶端顯示的佔位符，或 `all`、`off` |
+| `@revamped_breakpoints` | `120 200` | 選擇完整、中等和精簡形式的兩個寬度（列數），整個系列共用；`off` 保持完整形式 |
 
 ```tmux
 set -g @bluetooth_revamped_separator ' / '
@@ -103,6 +106,7 @@ set -g @bluetooth_revamped_format '[%s]'
 
 | 指令 | 作用 |
 | :-------- | :------------- |
+| `bluetooth-revamped apply` | 填入 `status-left` 與 `status-right` 的佔位符，並綁定彈出視窗按鍵；插件載入時會執行它 |
 | `bluetooth-revamped status NAME` | 列出一個佔位符：`device`、`icon`、`count` 或 `min`。佔位符呼叫的就是它 |
 | `bluetooth-revamped list` | 立即讀取裝置，每行一部；`--json` 輸出一個物件 |
 | `bluetooth-revamped refresh` | 立即為狀態列讀取裝置 |
@@ -125,6 +129,15 @@ $ bluetooth-revamped list --json
 `prefix M-h` 會開啟裝置彈出視窗。`@bluetooth_revamped_popup_key` 可把它移到其他按鍵，`none` 則不綁定；在插件載入之前你自己綁定的按鍵會保留，`doctor` 亦會說明。
 
 電量偏低時只會通知一次，電量回升至低電量水平以上後再次下降才會再通知。在 `@bluetooth_revamped_notify` 設為 `1` 之前通知是關閉的，同樣的狀態一直顯示在 `#{bluetooth_min}` 中。
+
+### 狀態列寬度
+
+較窄的用戶端只保留表示主要數值的佔位符，所以擠迫的狀態列也能放得下，就像網頁適應手機、平板電腦和桌面電腦一樣。tmux 在繪製時為每個用戶端選擇形式，所以不會啟動任何程序。用戶端比共用選項 `@revamped_breakpoints`（預設 `120 200`）中較大的寬度窄時，只顯示 `@bluetooth_revamped_medium` 列出的佔位符；比較小的寬度窄時，只顯示 `@bluetooth_revamped_compact` 列出的佔位符。`all` 保留全部，`off` 一個也不保留，把 `@revamped_breakpoints` 設為 `off` 則在任何寬度下都顯示全部佔位符。名稱是 `status` 接受的名稱，例如 `#{bluetooth}` 對應 `device`。這三個只是 tmux 選項，沒有指令選項或環境變數。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @bluetooth_revamped_compact 'count'
+```
 
 ## 運作原理
 

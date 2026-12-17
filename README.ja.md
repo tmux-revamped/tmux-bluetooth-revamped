@@ -95,6 +95,9 @@ run-shell ~/.tmux/plugins/tmux-bluetooth-revamped/bluetooth-revamped.tmux
 | `@bluetooth_revamped_notify` | `0` | `1`で、接続中の機器の電池残量が低い水準を下回るとデスクトップ通知を送ります |
 | `@bluetooth_revamped_low` | `20` | 電池残量が低いとみなすパーセント |
 | `@bluetooth_revamped_popup_key` | `M-h` | 機器ポップアップを開くprefixキー。`none`で割り当てません |
+| `@bluetooth_revamped_medium` | `icon count min` | 2つのブレークポイントの間の幅のクライアントが表示するプレースホルダー。`all`または`off` |
+| `@bluetooth_revamped_compact` | `icon count` | 小さい方のブレークポイントより狭いクライアントが表示するプレースホルダー。`all`または`off` |
+| `@revamped_breakpoints` | `120 200` | フル、ミディアム、コンパクトの形を選ぶ2つの幅(列数)。ファミリー共通。`off`はフルの形を保つ |
 
 ```tmux
 set -g @bluetooth_revamped_separator ' / '
@@ -103,6 +106,7 @@ set -g @bluetooth_revamped_format '[%s]'
 
 | コマンド | 動作 |
 | :-------- | :------------- |
+| `bluetooth-revamped apply` | `status-left`と`status-right`のプレースホルダーを置き換え、ポップアップのキーを割り当てます。プラグインは読み込み時にこれを実行します |
 | `bluetooth-revamped status NAME` | プレースホルダーを1つ表示します。`device`、`icon`、`count`、`min`のいずれか。プレースホルダーはこれを呼びます |
 | `bluetooth-revamped list` | 機器をいま読み取り、1行に1台ずつ表示します。`--json`で1つのオブジェクトを出力します |
 | `bluetooth-revamped refresh` | ステータスラインのために機器をいま読み取ります |
@@ -125,6 +129,15 @@ $ bluetooth-revamped list --json
 `prefix M-h`で機器ポップアップが開きます。`@bluetooth_revamped_popup_key`で別のキーに移せ、`none`では何も割り当てません。プラグインの読み込み前に自分で割り当てたキーはそのまま残り、`doctor`がそのことを示します。
 
 電池残量が低くなると通知は1回だけ送られ、水準を上回ったあとにまた下がったときに再び送られます。`@bluetooth_revamped_notify`を`1`にするまで通知はオフで、同じ状態はいつでも`#{bluetooth_min}`に表示されます。
+
+### ステータスの幅
+
+狭いクライアントは主な数値を表すプレースホルダーだけを残すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@bluetooth_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@bluetooth_revamped_compact`が挙げるものだけを表示します。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。名前は`status`が受け付けるもので、たとえば`#{bluetooth}`は`device`です。この3つはtmuxオプションだけで、コマンドのオプションも環境変数もありません。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @bluetooth_revamped_compact 'count'
+```
 
 ## 仕組み
 

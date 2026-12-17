@@ -2,6 +2,8 @@ $ bluetooth-revamped help
 bluetooth-revamped - connected Bluetooth devices and their battery in tmux
 
 usage:
+  bluetooth-revamped apply             fill the placeholders and bind the popup
+                                       key
   bluetooth-revamped status NAME       print one placeholder: device, icon,
                                        count or min
   bluetooth-revamped list              read the devices now, one per line
@@ -24,13 +26,17 @@ options:
   --notify 0|1         a desktop notification when a battery runs low
   --low PERCENT        the level that counts as low
   --popup-key KEY      the prefix key for the popup, or none
+  --medium NAMES       placeholders a client between the two breakpoints
+                       shows, such as "icon count", or all or off
+  --compact NAMES      placeholders a client below the lower breakpoint shows
   --json               list prints one JSON object
   --theme NAME         the look: kodougu, catppuccin-mocha, catppuccin-latte,
                        dracula, nord, gruvbox, tokyo-night or mono
 
 environment:
   BLUETOOTH_REVAMPED_INTERVAL, _FORMAT, _SEPARATOR, _ICON, _ICONS, _NOTIFY,
-  _LOW and _POPUP_KEY            the same as the option of that name
+  _LOW, _POPUP_KEY, _MEDIUM and _COMPACT
+                                 the same as the option of that name
   BLUETOOTH_REVAMPED_THEME       the look, when --theme is not given
   BLUETOOTH_REVAMPED_ACCENT      a colour such as #CBA6F7 for the accent
   KODOUGU_THEME                  the family look, when neither is given
@@ -48,6 +54,13 @@ tmux options:
                                   (default 0)
   @bluetooth_revamped_low         the low battery level in percent (default 20)
   @bluetooth_revamped_popup_key   the prefix key for the popup (default M-h)
+  @bluetooth_revamped_medium      placeholders a client between the two
+                                  breakpoints shows (default icon count min)
+  @bluetooth_revamped_compact     placeholders a client below the lower
+                                  breakpoint shows (default icon count)
+  @revamped_breakpoints           the two widths in columns that pick the
+                                  full, medium and compact forms, shared by
+                                  the family (default 120 200)
   @revamped_theme                 the family look (default kodougu)
 
 notes:
@@ -55,7 +68,11 @@ notes:
   #{bluetooth_min} print the stored reading at once, and start one background
   reading when it is older than the interval. macOS reads system_profiler and
   acts through blueutil; Linux reads upower and bluetoothctl. A low battery
-  notifies once, and again only after it recovered.
+  notifies once, and again only after it recovered. A client narrower than the
+  higher breakpoint shows only the placeholders @bluetooth_revamped_medium
+  names, and one narrower than the lower breakpoint only those
+  @bluetooth_revamped_compact names; all keeps every one, off none, and
+  @revamped_breakpoints off shows every placeholder at any width.
 
 examples:
   bluetooth-revamped list --json

@@ -53,6 +53,7 @@ placeholder_command() {
 
 @test "entrypoint - every placeholder in status-right becomes a status call" {
   # Arrange
+  set_option @revamped_breakpoints off
   set_option status-right '#{bluetooth_icon} #{bluetooth} [#{bluetooth_count}] #{bluetooth_min} %H:%M '
 
   # Act
@@ -62,6 +63,67 @@ placeholder_command() {
   local value
   value="$(get_option status-right)"
   [[ "${value}" == "#('${ROOT}/bin/bluetooth-revamped' status icon) #('${ROOT}/bin/bluetooth-revamped' status device) [#('${ROOT}/bin/bluetooth-revamped' status count)] #('${ROOT}/bin/bluetooth-revamped' status min) %H:%M " ]]
+}
+
+@test "entrypoint - a placeholder the medium or compact tier drops is wrapped in the width conditional, and one every tier keeps is not" {
+  # Arrange
+  set_option status-right '#{bluetooth_count} #{bluetooth} #{bluetooth_min}'
+
+  # Act
+  load_plugin "${ROOT}"
+
+  # Assert
+  local value tool="#('${ROOT}/bin/bluetooth-revamped' status"
+  value="$(get_option status-right)"
+  [[ "${value}" == "${tool} count) #{?#{e|>=:#{client_width},200},${tool} device),#{?#{e|>=:#{client_width},120},,}} #{?#{e|>=:#{client_width},200},${tool} min),#{?#{e|>=:#{client_width},120},${tool} min),}}" ]]
+}
+
+@test "entrypoint - the medium and compact options and the shared breakpoints replace the defaults" {
+  # Arrange
+  set_option @bluetooth_revamped_medium all
+  set_option @bluetooth_revamped_compact device
+  set_option @revamped_breakpoints '80 100'
+  set_option status-right '#{bluetooth}#{bluetooth_count}'
+
+  # Act
+  load_plugin "${ROOT}"
+
+  # Assert
+  local value tool="#('${ROOT}/bin/bluetooth-revamped' status"
+  value="$(get_option status-right)"
+  [[ "${value}" == "${tool} device)#{?#{e|>=:#{client_width},100},${tool} count),#{?#{e|>=:#{client_width},80},${tool} count),}}" ]]
+}
+
+host_walk() {
+  while [[ "$#" -ge 2 ]]; do
+    command tmux -S "${HOST}" resize-window -t host -x "$1"
+    settled host_shows "$2" && printf '%s|' "$1"
+    shift 2
+  done
+}
+
+@test "entrypoint - a client draws the full, medium and compact forms as its width crosses the breakpoints" {
+  # Arrange
+  HOST="${TMUX_SOCKET}-host"
+  mkdir -p "${BATS_TEST_TMPDIR:?}/stubs"
+  cp -f "${ROOT}/test/bin/system_profiler" "${ROOT}/test/bin/blueutil" "${ROOT}/test/bin/uname" "${BATS_TEST_TMPDIR}/stubs/"
+  printf 'Bluetooth:\n      Connected:\n          MX Master:\n              Address: AA:BB:CC:00:00:02\n              Battery Level: 50%%\n' >"${BATS_TEST_TMPDIR}/dump"
+  tmux set-environment -g PATH "${BATS_TEST_TMPDIR}/stubs:${PATH}"
+  tmux set-environment -g REVAMPED_TEST_UNAME_S Darwin
+  tmux set-environment -g REVAMPED_TEST_BLUETOOTH_DUMP "${BATS_TEST_TMPDIR}/dump"
+  PATH="${BATS_TEST_TMPDIR}/stubs:${PATH}" REVAMPED_TEST_UNAME_S=Darwin REVAMPED_TEST_BLUETOOTH_DUMP="${BATS_TEST_TMPDIR}/dump" TMUX="${TMUX_SOCKET},0,0" "${ROOT}/bin/bluetooth-revamped" refresh >/dev/null
+  set_option @bluetooth_revamped_icon 'I'
+  set_option status-right '[#{bluetooth_icon}][#{bluetooth_min}][#{bluetooth}]'
+  load_plugin "${ROOT}"
+  command tmux -S "${HOST}" -f /dev/null new-session -d -s host -x 250 -y 30 \
+    "env -u TMUX TERM=xterm-256color tmux -S '${TMUX_SOCKET}' attach-session -t test"
+  settled attached
+
+  # Act
+  run host_walk 250 '[I][MX Master 50%][MX Master 50%]' 150 '[I][MX Master 50%][]' 90 '[I][][]'
+
+  # Assert
+  [[ "${output}" == "250|150|90|" ]]
 }
 
 @test "entrypoint - placeholders in status-left are replaced too" {
