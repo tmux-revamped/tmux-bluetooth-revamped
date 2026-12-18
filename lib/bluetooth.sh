@@ -188,16 +188,57 @@ bluetooth_revamped_render_device() {
   bluetooth_revamped_render_read || return
   bluetooth_revamped_render_device_list="$1"
   [ "${BLUETOOTH_REVAMPED_RENDER_ICONS}" != 1 ] || bluetooth_revamped_render_device_list=$(bluetooth_revamped_iconify "$1" "${BLUETOOTH_REVAMPED_RENDER_DETAILS}")
+  [ "${BLUETOOTH_REVAMPED_FORM}" != compact ] || {
+    bluetooth_revamped_render_device_compact "$1"
+    return
+  }
   bluetooth_revamped_render_device_out=""
   while IFS= read -r bluetooth_revamped_render_device_line; do
     [ -n "${bluetooth_revamped_render_device_line}" ] || continue
+    [ "${BLUETOOTH_REVAMPED_FORM}" != medium ] || bluetooth_revamped_short_line "${bluetooth_revamped_render_device_line}" "${BLUETOOTH_REVAMPED_RENDER_ICONS}"
+    [ "${BLUETOOTH_REVAMPED_FORM}" != medium ] || bluetooth_revamped_render_device_line="${BLUETOOTH_REVAMPED_SHORT_LINE}"
     [ -z "${bluetooth_revamped_render_device_out}" ] || bluetooth_revamped_render_device_out="${bluetooth_revamped_render_device_out}${BLUETOOTH_REVAMPED_RENDER_SEPARATOR}"
     bluetooth_revamped_doubled "${bluetooth_revamped_render_device_line}"
     bluetooth_revamped_render_device_out="${bluetooth_revamped_render_device_out}${BLUETOOTH_REVAMPED_DOUBLED}"
   done <<EOF
 ${bluetooth_revamped_render_device_list}
 EOF
+  [ "${BLUETOOTH_REVAMPED_FORM}" = full ] || {
+    printf '%s\n' "${bluetooth_revamped_render_device_out}"
+    return 0
+  }
   revamped_publish_format "${BLUETOOTH_REVAMPED_RENDER_FORMAT}" "${bluetooth_revamped_render_device_out}"
+}
+
+bluetooth_revamped_short_line() {
+  bluetooth_revamped_short_line_glyph=""
+  bluetooth_revamped_short_line_body="$1"
+  if [ "$2" = 1 ] && [ "${bluetooth_revamped_short_line_body}" != "${bluetooth_revamped_short_line_body#* }" ]; then
+    bluetooth_revamped_short_line_glyph="${bluetooth_revamped_short_line_body%% *} "
+    bluetooth_revamped_short_line_body="${bluetooth_revamped_short_line_body#* }"
+  fi
+  bluetooth_revamped_short_line_battery=""
+  bluetooth_revamped_short_line_last="${bluetooth_revamped_short_line_body##* }"
+  if [ "${bluetooth_revamped_short_line_last}" != "${bluetooth_revamped_short_line_body}" ] && revamped_cache_is_number "${bluetooth_revamped_short_line_last%\%}"; then
+    case "${bluetooth_revamped_short_line_last}" in
+    *%)
+      bluetooth_revamped_short_line_battery=" ${bluetooth_revamped_short_line_last}"
+      bluetooth_revamped_short_line_body="${bluetooth_revamped_short_line_body% *}"
+      ;;
+    *) : ;;
+    esac
+  fi
+  BLUETOOTH_REVAMPED_SHORT_LINE="${bluetooth_revamped_short_line_glyph}${bluetooth_revamped_short_line_body%% *}${bluetooth_revamped_short_line_battery}"
+}
+
+bluetooth_revamped_render_device_compact() {
+  bluetooth_revamped_render_device_compact_count=$(bluetooth_revamped_render_count "$1")
+  bluetooth_revamped_render_device_compact_min=$(bluetooth_revamped_render_min "$1")
+  bluetooth_revamped_render_device_compact_figure="${bluetooth_revamped_render_device_compact_min##* }"
+  case "${bluetooth_revamped_render_device_compact_min}" in
+  "") printf '%s\n' "${bluetooth_revamped_render_device_compact_count}" ;;
+  *) printf '%s %s\n' "${bluetooth_revamped_render_device_compact_count}" "${bluetooth_revamped_render_device_compact_figure}" ;;
+  esac
 }
 
 bluetooth_revamped_iconify() {
@@ -262,6 +303,7 @@ bluetooth_revamped_render_min() {
   done <<EOF
 $1
 EOF
+  [ "${BLUETOOTH_REVAMPED_FORM}" = full ] || bluetooth_revamped_render_min_best="${bluetooth_revamped_render_min_best##* }"
   printf '%s\n' "${bluetooth_revamped_render_min_best}"
 }
 
@@ -314,6 +356,10 @@ EOF
 }
 
 bluetooth_revamped_status() {
+  case "${2:-}" in
+  medium | compact) BLUETOOTH_REVAMPED_FORM="$2" ;;
+  *) BLUETOOTH_REVAMPED_FORM=full ;;
+  esac
   bluetooth_revamped_status_age=$(bluetooth_revamped_interval) || return
   revamped_cache_refresh_if_stale device "${bluetooth_revamped_status_age}" bluetooth_revamped_refresh || :
   bluetooth_revamped_status_list=$(revamped_cache_get device) || return

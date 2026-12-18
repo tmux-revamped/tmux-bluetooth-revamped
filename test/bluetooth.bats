@@ -385,3 +385,72 @@ source "${BATS_TEST_DIRNAME:-.}/bluetooth_helpers.bash"
   # Assert
   [[ "${output}" == '{"devices":[]}' ]]
 }
+
+@test "bluetooth - the medium form of device lists each device by its first word and its battery, with no format" {
+  # Arrange
+  option @bluetooth_revamped_format '[%s]'
+  local devices=$'AirPods Pro 85%\nMX Master 50%\nMagic Keyboard'
+
+  # Act
+  lib_run bluetooth "BLUETOOTH_REVAMPED_FORM=medium; bluetooth_revamped_render_device '${devices}'"
+
+  # Assert
+  [[ "${output}" == "AirPods 85%, MX 50%, Magic" ]]
+}
+
+@test "bluetooth - the medium form of device keeps the icon and doubles a hash after the cut" {
+  # Arrange
+  option @bluetooth_revamped_icons 1
+  option @bluetooth_revamped_details $'connected\tA1\theadphones\t15\tDesk#S Pro'
+  local devices=$'Desk#S Pro 15%'
+
+  # Act
+  lib_run bluetooth "BLUETOOTH_REVAMPED_FORM=medium; bluetooth_revamped_render_device '${devices}'"
+
+  # Assert
+  [[ "${output}" == $'\363\260\213\213 Desk##S 15%' ]]
+}
+
+@test "bluetooth - the compact form of device is the device count and the lowest battery" {
+  # Arrange
+  local devices=$'AirPods Pro 85%\nMagic Keyboard\nMX Master 42%'
+
+  # Act
+  lib_run bluetooth "BLUETOOTH_REVAMPED_FORM=compact; bluetooth_revamped_render_device '${devices}'"
+
+  # Assert
+  [[ "${output}" == "3 42%" ]]
+}
+
+@test "bluetooth - the compact form of device is the count alone when no device reports a level" {
+  # Arrange
+  local devices=$'Magic Keyboard\nMagic Mouse'
+
+  # Act
+  lib_run bluetooth "BLUETOOTH_REVAMPED_FORM=compact; bluetooth_revamped_render_device '${devices}'"
+
+  # Assert
+  [[ "${output}" == "2" ]]
+}
+
+@test "bluetooth - the medium and compact forms of min are the battery figure alone" {
+  # Arrange
+  local devices=$'AirPods Pro 85%\nMX Master 50%'
+
+  # Act
+  lib_run bluetooth "BLUETOOTH_REVAMPED_FORM=medium; bluetooth_revamped_render_min '${devices}'; BLUETOOTH_REVAMPED_FORM=compact; bluetooth_revamped_render_min '${devices}'"
+
+  # Assert
+  [[ "${output}" == $'50%\n50%' ]]
+}
+
+@test "bluetooth - the count and the icon draw the same in every form" {
+  # Arrange
+  local devices=$'AirPods Pro 85%\nMX Master 50%'
+
+  # Act
+  lib_run bluetooth "BLUETOOTH_REVAMPED_FORM=compact; bluetooth_revamped_render_count '${devices}'; bluetooth_revamped_render_icon '${devices}'"
+
+  # Assert
+  [[ "${output}" == $'2\nBT' ]]
+}

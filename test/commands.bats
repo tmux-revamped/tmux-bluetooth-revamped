@@ -33,6 +33,35 @@ source "${BATS_TEST_DIRNAME:-.}/commands_helpers.bash"
   [[ "${output}" == "MX Master 50%" ]]
 }
 
+@test "commands - status NAME medium and compact select the short forms" {
+  # Arrange
+  stored_reading
+  tool status device medium
+  local medium="${output}"
+  tool status device compact
+  local compact="${output}"
+
+  # Act
+  tool status min compact
+
+  # Assert
+  [[ "${medium}" == "AirPods 85%, MX 50%" ]]
+  [[ "${compact}" == "2 50%" ]]
+  [[ "${output}" == "50%" ]]
+}
+
+@test "commands - status with a form it does not know prints the full form" {
+  # Arrange
+  stored_reading
+
+  # Act
+  tool status device narrow
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  [[ "${output}" == "AirPods Pro 85%, MX Master 50%" ]]
+}
+
 @test "commands - status without a name is a usage error" {
   # Arrange
   local command=status
@@ -107,6 +136,8 @@ apply_tool_call() {
   local count min
   count="$(apply_tool_call count)"
   min="$(apply_tool_call min)"
+  local min_medium
+  min_medium="$(apply_tool_call 'min medium')"
 
   # Act
   tool --compact count apply
@@ -115,7 +146,7 @@ apply_tool_call() {
   [[ "${status}" -eq 0 ]]
   local value
   value="$(tmux show-option -gqv status-right)"
-  [[ "${value}" == "${count}#{?#{e|>=:#{client_width},200},${min},#{?#{e|>=:#{client_width},120},${min},}}" ]]
+  [[ "${value}" == "${count}#{?#{e|>=:#{client_width},200},${min},#{?#{e|>=:#{client_width},120},${min_medium},}}" ]]
 }
 
 @test "commands - BLUETOOTH_REVAMPED_COMPACT overrides the compact tmux option" {
@@ -125,6 +156,8 @@ apply_tool_call() {
   local count min
   count="$(apply_tool_call count)"
   min="$(apply_tool_call min)"
+  local min_medium
+  min_medium="$(apply_tool_call 'min medium')"
 
   # Act
   BLUETOOTH_REVAMPED_COMPACT=count tool apply
@@ -133,7 +166,7 @@ apply_tool_call() {
   [[ "${status}" -eq 0 ]]
   local value
   value="$(tmux show-option -gqv status-right)"
-  [[ "${value}" == "${count}#{?#{e|>=:#{client_width},200},${min},#{?#{e|>=:#{client_width},120},${min},}}" ]]
+  [[ "${value}" == "${count}#{?#{e|>=:#{client_width},200},${min},#{?#{e|>=:#{client_width},120},${min_medium},}}" ]]
 }
 
 @test "commands - -- ends the options" {

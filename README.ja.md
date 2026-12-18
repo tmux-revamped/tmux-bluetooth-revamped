@@ -107,7 +107,7 @@ set -g @bluetooth_revamped_format '[%s]'
 | コマンド | 動作 |
 | :-------- | :------------- |
 | `bluetooth-revamped apply` | `status-left`と`status-right`のプレースホルダーを置き換え、ポップアップのキーを割り当てます。プラグインは読み込み時にこれを実行します |
-| `bluetooth-revamped status NAME` | プレースホルダーを1つ表示します。`device`、`icon`、`count`、`min`のいずれか。プレースホルダーはこれを呼びます |
+| `bluetooth-revamped status NAME [FORM]` | プレースホルダーを1つ表示します。`device`、`icon`、`count`、`min`のいずれかで、`medium`または`compact`を付けるとその形で表示します。プレースホルダーはこれを呼びます |
 | `bluetooth-revamped list` | 機器をいま読み取り、1行に1台ずつ表示します。`--json`で1つのオブジェクトを出力します |
 | `bluetooth-revamped refresh` | ステータスラインのために機器をいま読み取ります |
 | `bluetooth-revamped connect DEVICE` | ペアリング済みの機器を名前かアドレスで指定して接続します |
@@ -132,7 +132,7 @@ $ bluetooth-revamped list --json
 
 ### ステータスの幅
 
-狭いクライアントは主な数値を表すプレースホルダーだけを残すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@bluetooth_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@bluetooth_revamped_compact`が挙げるものだけを表示します。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。名前は`status`が受け付けるもので、たとえば`#{bluetooth}`は`device`です。この3つはtmuxオプションだけで、コマンドのオプションも環境変数もありません。
+狭いクライアントはまず短い形で描き、さらに狭いとプレースホルダーを隠すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。ミディアムの形では`#{bluetooth}`が各デバイスを最初の単語とバッテリー残量で並べ(例:`AirPods 85%, MX 50%`)、`#{bluetooth_min}`はデバイス名を省きます。コンパクトの形では`#{bluetooth}`がデバイス数と最も低い残量(例:`3 42%`)になり、`#{bluetooth_min}`は残量の数値だけになります。アイコンと数は幅によらず同じ描き方です。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@bluetooth_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@bluetooth_revamped_compact`が挙げるものだけを表示します。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。名前は`status`が受け付けるもので、たとえば`#{bluetooth}`は`device`です。この3つはtmuxオプションだけで、コマンドのオプションも環境変数もありません。
 
 ```tmux
 set -g @revamped_breakpoints '100 180'

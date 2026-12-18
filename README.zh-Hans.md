@@ -107,7 +107,7 @@ set -g @bluetooth_revamped_format '[%s]'
 | 命令 | 作用 |
 | :-------- | :------------- |
 | `bluetooth-revamped apply` | 填入 `status-left` 和 `status-right` 中的占位符，并绑定弹窗按键；插件加载时会运行它 |
-| `bluetooth-revamped status NAME` | 打印一个占位符：`device`、`icon`、`count` 或 `min`。占位符调用的就是它 |
+| `bluetooth-revamped status NAME [FORM]` | 打印一个占位符：`device`、`icon`、`count` 或 `min`，给出 `medium` 或 `compact` 时打印该形式。占位符调用的就是它 |
 | `bluetooth-revamped list` | 立即读取设备，每行一个；`--json` 输出一个对象 |
 | `bluetooth-revamped refresh` | 立即为状态栏读取设备 |
 | `bluetooth-revamped connect DEVICE` | 按名称或地址连接一个已配对的设备 |
@@ -132,7 +132,7 @@ $ bluetooth-revamped list --json
 
 ### 状态栏宽度
 
-较窄的客户端只保留表示主要数值的占位符，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@bluetooth_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@bluetooth_revamped_compact` 列出的占位符。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。名称是 `status` 接受的名称，例如 `#{bluetooth}` 对应 `device`。这三个只是 tmux 选项，没有命令选项或环境变量。
+较窄的客户端先绘制较短的形式，再隐藏占位符，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。中等形式下，`#{bluetooth}` 以每台设备的第一个单词加电量列出（例如 `AirPods 85%, MX 50%`），`#{bluetooth_min}` 省去设备名称；紧凑形式下，`#{bluetooth}` 是设备数量加最低电量（例如 `3 42%`），`#{bluetooth_min}` 只剩电量数值。图标和数量在任何宽度下绘制方式相同。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@bluetooth_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@bluetooth_revamped_compact` 列出的占位符。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。名称是 `status` 接受的名称，例如 `#{bluetooth}` 对应 `device`。这三个只是 tmux 选项，没有命令选项或环境变量。
 
 ```tmux
 set -g @revamped_breakpoints '100 180'

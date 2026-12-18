@@ -4,8 +4,10 @@ bluetooth-revamped - connected Bluetooth devices and their battery in tmux
 usage:
   bluetooth-revamped apply             fill the placeholders and bind the popup
                                        key
-  bluetooth-revamped status NAME       print one placeholder: device, icon,
-                                       count or min
+  bluetooth-revamped status NAME [FORM]
+                                       print one placeholder, in its medium or
+                                       compact FORM when one is given: device,
+                                       icon, count or min
   bluetooth-revamped list              read the devices now, one per line
   bluetooth-revamped refresh           read the devices now for the status line
   bluetooth-revamped connect DEVICE    connect a paired device, by name or

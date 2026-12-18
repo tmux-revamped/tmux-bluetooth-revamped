@@ -131,7 +131,7 @@ bluetooth_revamped_apply_status() {
   bluetooth_revamped_apply_quoted=$(printf '%s\n' "${REVAMPED_LIB%/*}/bin/bluetooth-revamped" | sed -e "s/'/'\\\\''/g" -e 's/#/##/g') || return
   for bluetooth_revamped_apply_option in status-left status-right; do
     bluetooth_revamped_apply_current=$(revamped_tmux_get "${bluetooth_revamped_apply_option}") || return
-    bluetooth_revamped_apply_new=$(revamped_publish_placeholders "${bluetooth_revamped_apply_current}" '#{' "${BLUETOOTH_REVAMPED_PLACEHOLDERS}" "#('${bluetooth_revamped_apply_quoted}' status " ')' "${bluetooth_revamped_apply_medium}" "${bluetooth_revamped_apply_compact}") || return
+    bluetooth_revamped_apply_new=$(revamped_publish_placeholders "${bluetooth_revamped_apply_current}" '#{' "${BLUETOOTH_REVAMPED_PLACEHOLDERS}" "#('${bluetooth_revamped_apply_quoted}' status " ')' "${bluetooth_revamped_apply_medium}" "${bluetooth_revamped_apply_compact}" "${BLUETOOTH_REVAMPED_SHORT}" ' ') || return
     revamped_tmux_set "${bluetooth_revamped_apply_option}" "${bluetooth_revamped_apply_new}" || return
   done
 }

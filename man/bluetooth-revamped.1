@@ -70,7 +70,7 @@ already bound that key.
 Run with no command on a terminal, it offers a menu.
 .SH COMMANDS
 .TP
-.BI status " name"
+.BI status " name [form]"
 Print one placeholder:
 .B device
 for every device and its battery,
@@ -79,7 +79,7 @@ for the icon while a device is connected,
 .B count
 for the number of devices, or
 .B min
-for the device with the lowest battery.
+for the device with the lowest battery. A second argument, medium or compact, prints the shorter form: for device, medium lists each device by its first word and its battery, and compact is the device count and the lowest battery, such as 3 42%; min drops the device name in medium and is the battery figure alone in compact; icon and count are the same at every width. Any other second argument prints the full form.
 .TP
 .B list
 Read the devices now, store the reading and print one device per line.

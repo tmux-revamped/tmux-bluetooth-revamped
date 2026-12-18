@@ -107,7 +107,7 @@ set -g @bluetooth_revamped_format '[%s]'
 | Command | What it does |
 | :-------- | :------------- |
 | `bluetooth-revamped apply` | Fills the placeholders in `status-left` and `status-right` and binds the popup key; the plugin runs it when it loads |
-| `bluetooth-revamped status NAME` | Prints one placeholder: `device`, `icon`, `count` or `min`. The placeholders call this |
+| `bluetooth-revamped status NAME [FORM]` | Prints one placeholder: `device`, `icon`, `count` or `min`, in its `medium` or `compact` form when one is given. The placeholders call this |
 | `bluetooth-revamped list` | Reads the devices now and prints one per line; `--json` prints one object |
 | `bluetooth-revamped refresh` | Reads the devices now for the status line |
 | `bluetooth-revamped connect DEVICE` | Connects a paired device, named by its name or address |
@@ -132,7 +132,7 @@ A low battery notifies once, and again only after the battery rose above the low
 
 ### Status width
 
-A narrow client keeps only the placeholders that carry the main figure, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@bluetooth_revamped_medium` names; below the lower one, only those `@bluetooth_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width. The names are the ones `status` takes, such as `device` for `#{bluetooth}`. These three are tmux options only, with no command option or environment variable.
+A narrower client first draws shorter forms and then hides placeholders, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. In the medium form `#{bluetooth}` lists each device by its first word and its battery, such as `AirPods 85%, MX 50%`, and `#{bluetooth_min}` drops the device name; in the compact form `#{bluetooth}` is the device count and the lowest battery, such as `3 42%`, and `#{bluetooth_min}` is the battery figure alone. The icon and the count draw the same at every width. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@bluetooth_revamped_medium` names; below the lower one, only those `@bluetooth_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width. The names are the ones `status` takes, such as `device` for `#{bluetooth}`. These three are tmux options only, with no command option or environment variable.
 
 ```tmux
 set -g @revamped_breakpoints '100 180'

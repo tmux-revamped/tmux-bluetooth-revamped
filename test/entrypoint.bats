@@ -75,7 +75,7 @@ placeholder_command() {
   # Assert
   local value tool="#('${ROOT}/bin/bluetooth-revamped' status"
   value="$(get_option status-right)"
-  [[ "${value}" == "${tool} count) #{?#{e|>=:#{client_width},200},${tool} device),#{?#{e|>=:#{client_width},120},,}} #{?#{e|>=:#{client_width},200},${tool} min),#{?#{e|>=:#{client_width},120},${tool} min),}}" ]]
+  [[ "${value}" == "${tool} count) #{?#{e|>=:#{client_width},200},${tool} device),#{?#{e|>=:#{client_width},120},,}} #{?#{e|>=:#{client_width},200},${tool} min),#{?#{e|>=:#{client_width},120},${tool} min medium),}}" ]]
 }
 
 @test "entrypoint - the medium and compact options and the shared breakpoints replace the defaults" {
@@ -91,7 +91,7 @@ placeholder_command() {
   # Assert
   local value tool="#('${ROOT}/bin/bluetooth-revamped' status"
   value="$(get_option status-right)"
-  [[ "${value}" == "${tool} device)#{?#{e|>=:#{client_width},100},${tool} count),#{?#{e|>=:#{client_width},80},${tool} count),}}" ]]
+  [[ "${value}" == "#{?#{e|>=:#{client_width},100},${tool} device),#{?#{e|>=:#{client_width},80},${tool} device medium),${tool} device compact)}}#{?#{e|>=:#{client_width},100},${tool} count),#{?#{e|>=:#{client_width},80},${tool} count),}}" ]]
 }
 
 host_walk() {
@@ -120,7 +120,32 @@ host_walk() {
   settled attached
 
   # Act
-  run host_walk 250 '[I][MX Master 50%][MX Master 50%]' 150 '[I][MX Master 50%][]' 90 '[I][][]'
+  run host_walk 250 '[I][MX Master 50%][MX Master 50%]' 150 '[I][50%][]' 90 '[I][][]'
+
+  # Assert
+  [[ "${output}" == "250|150|90|" ]]
+}
+
+@test "entrypoint - a client draws the device list whole, by first word, and as a count with the lowest battery" {
+  # Arrange
+  HOST="${TMUX_SOCKET}-host"
+  mkdir -p "${BATS_TEST_TMPDIR:?}/stubs"
+  cp -f "${ROOT}/test/bin/system_profiler" "${ROOT}/test/bin/blueutil" "${ROOT}/test/bin/uname" "${BATS_TEST_TMPDIR}/stubs/"
+  printf 'Bluetooth:\n      Connected:\n          MX Master:\n              Address: AA:BB:CC:00:00:02\n              Battery Level: 50%%\n' >"${BATS_TEST_TMPDIR}/dump"
+  tmux set-environment -g PATH "${BATS_TEST_TMPDIR}/stubs:${PATH}"
+  tmux set-environment -g REVAMPED_TEST_UNAME_S Darwin
+  tmux set-environment -g REVAMPED_TEST_BLUETOOTH_DUMP "${BATS_TEST_TMPDIR}/dump"
+  PATH="${BATS_TEST_TMPDIR}/stubs:${PATH}" REVAMPED_TEST_UNAME_S=Darwin REVAMPED_TEST_BLUETOOTH_DUMP="${BATS_TEST_TMPDIR}/dump" TMUX="${TMUX_SOCKET},0,0" "${ROOT}/bin/bluetooth-revamped" refresh >/dev/null
+  set_option @bluetooth_revamped_medium all
+  set_option @bluetooth_revamped_compact all
+  set_option status-right '[#{bluetooth}]'
+  load_plugin "${ROOT}"
+  command tmux -S "${HOST}" -f /dev/null new-session -d -s host -x 250 -y 30 \
+    "env -u TMUX TERM=xterm-256color tmux -S '${TMUX_SOCKET}' attach-session -t test"
+  settled attached
+
+  # Act
+  run host_walk 250 '[MX Master 50%]' 150 '[MX 50%]' 90 '[1 50%]'
 
   # Assert
   [[ "${output}" == "250|150|90|" ]]
