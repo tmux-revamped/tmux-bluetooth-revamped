@@ -211,7 +211,7 @@ The plugin is POSIX `sh`. CI runs every suite on each row below.
 
 | System | Status |
 | :------- | :------- |
-| macOS | Tahoe on Apple Silicon and Intel, with the tools it ships, Homebrew's GNU tools and Homebrew's uutils |
+| macOS | Tahoe on Apple Silicon, with the tools it ships, Homebrew's GNU tools and Homebrew's uutils |
 | Linux | Ubuntu 26.04 on x86_64 and arm64, with GNU coreutils, uutils and BusyBox |
 | FreeBSD, OpenBSD, NetBSD | Not covered by CI; the placeholders stay empty and `doctor` says no reader exists |
 
