@@ -142,7 +142,7 @@ bluetooth_revamped_apply_bind() {
   [ "${bluetooth_revamped_apply_key}" != none ] || return 0
   bluetooth_revamped_apply_bound=$(bluetooth_revamped_binding "${bluetooth_revamped_apply_key}") || return
   case "${bluetooth_revamped_apply_bound}" in
-  "" | *bluetooth-revamped*) ;;
+  "" | *bluetooth-revamped*) : ;;
   *) return 0 ;;
   esac
   bluetooth_revamped_apply_tool=$(printf '%s\n' "${REVAMPED_LIB%/*}/bin/bluetooth-revamped" | sed -e "s/'/'\\\\''/g" -e "s/#/'\"\$(printf '%b' '\\\\0043')\"'/g") || return

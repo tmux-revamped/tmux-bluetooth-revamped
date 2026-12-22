@@ -398,6 +398,17 @@ source "${BATS_TEST_DIRNAME:-.}/bluetooth_helpers.bash"
   [[ "${output}" == "AirPods 85%, MX 50%, Magic" ]]
 }
 
+@test "bluetooth - the medium form of device keeps no figure that is not a battery level" {
+  # Arrange
+  local devices=$'Bose QC 35'
+
+  # Act
+  lib_run bluetooth "BLUETOOTH_REVAMPED_FORM=medium; bluetooth_revamped_render_device '${devices}'"
+
+  # Assert
+  [[ "${output}" == "Bose" ]]
+}
+
 @test "bluetooth - the medium form of device keeps the icon and doubles a hash after the cut" {
   # Arrange
   option @bluetooth_revamped_icons 1

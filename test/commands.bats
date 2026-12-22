@@ -149,6 +149,40 @@ apply_tool_call() {
   [[ "${value}" == "${count}#{?#{e|>=:#{client_width},200},${min},#{?#{e|>=:#{client_width},120},${min_medium},}}" ]]
 }
 
+@test "commands - apply --medium overrides the medium tmux option" {
+  # Arrange
+  tmux set-option -g status-right '#{bluetooth_count}#{bluetooth_min}'
+  tmux set-option -g @bluetooth_revamped_medium icon
+  local count min
+  count="$(apply_tool_call count)"
+  min="$(apply_tool_call min)"
+
+  # Act
+  tool --medium count apply
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  local value
+  value="$(tmux show-option -gqv status-right)"
+  [[ "${value}" == "${count}#{?#{e|>=:#{client_width},200},${min},#{?#{e|>=:#{client_width},120},,}}" ]]
+}
+
+@test "commands - apply leaves the popup key alone when another binding holds it" {
+  # Arrange
+  mkdir -p "${BATS_TEST_TMPDIR}/stubs"
+  printf "#!/bin/sh\\nif [ \"\$1\" = list-keys ]; then printf \"bind-key -T prefix M-h split-window\\\\n\"; exit 0; fi\\nexec \"%s/bin/tmux\" \"\$@\"\\n" "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
+  chmod +x "${BATS_TEST_TMPDIR}/stubs/tmux"
+  export REVAMPED_TEST_TMUX_LOG="${BATS_TEST_TMPDIR}/tmux.log"
+
+  # Act
+  tool apply
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  run grep -c '^bind-key' "${REVAMPED_TEST_TMUX_LOG}"
+  [[ "${output}" == "0" ]]
+}
+
 @test "commands - BLUETOOTH_REVAMPED_COMPACT overrides the compact tmux option" {
   # Arrange
   tmux set-option -g status-right '#{bluetooth_count}#{bluetooth_min}'
