@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.3.0](https://github.com/tmux-revamped/tmux-bluetooth-revamped/compare/v2.2.2...v2.3.0) (2026-12-29)
+
+### Bug Fixes
+
+* **ci:** keep node_modules out of coverage gate ([9596d57](https://github.com/tmux-revamped/tmux-bluetooth-revamped/commit/9596d5750c91fa268d25f846d7cb4e6a14aa1a5f))
+* offer no file after a fish option's value ([f680db0](https://github.com/tmux-revamped/tmux-bluetooth-revamped/commit/f680db069f16b74d3f95376f311afa4379e496e9))
+
+### Features
+
+* add apply and drop details on narrow clients ([2c2a117](https://github.com/tmux-revamped/tmux-bluetooth-revamped/commit/2c2a1171dd841559b284762cd18337b2604cef7f))
+* draw shorter device forms on narrow clients ([677217b](https://github.com/tmux-revamped/tmux-bluetooth-revamped/commit/677217b77886a7213a43db37207f06e853e146c6))
+
 ## [2.2.2](https://github.com/tmux-revamped/tmux-bluetooth-revamped/compare/v2.2.1...v2.2.2) (2026-12-01)
 
 ### Bug Fixes
